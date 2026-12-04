@@ -403,7 +403,7 @@ pub(crate) use summon::{parent_specified_instance_at, ID_DRAGON_TYPE};
 /// pets/avatars resolve to their owner first, then the (owner) actor's
 /// embedded-record party slot replaces the character-scoped index when it
 /// resolves (v2.0.2 same-character collapse fix — two players on the same
-/// character share `+0x170`/`+0x1AB40`, so only the slot key separates them).
+/// character share `+0x170`/`+0x1AED0`, so only the slot key separates them).
 /// Non-player sources (enemies) keep their real index.
 pub fn player_keyed_parent(
     source_type_id: u32,

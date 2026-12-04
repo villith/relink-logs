@@ -7,7 +7,7 @@ import type { ActionType, CharacterType } from "@/types";
 import { PREDICTED_CAP_DENYLIST, capPredictableKey, selectCapUp, type PlayerCapUp } from "./capBreakdown";
 import { deriveChannelBreakdown } from "./capFactors";
 import { conditionsForHit } from "./capFactors/conditions";
-import { gameLadderBase, isSummonClass, ladderCurveFor } from "./capLadder";
+import { gameLadderBase, isSummonClass, ladderCurveFor, scaledCapBase } from "./capLadder";
 import { capClassOf, dmgCapTraitValue, type CapLoadout } from "./capSources";
 
 /** Manual sweep, not part of the suite: set CAP_BLIND_FIXTURE to the JSONL
@@ -92,16 +92,17 @@ describe.skipIf(fixture === undefined)("blind local prediction sweep", () => {
       // base — the multiplier terms are the attacker's, and the summon actor
       // has none. No unresolved potentials either, for the same reason.
       const summon = isSummonClass(line.classFlags);
+      const scaledBase = summon ? ladderBase : scaledCapBase(ladderBase, player.capUp.mult);
       const predicted = summon
         ? Math.trunc(ladderBase)
-        : Math.trunc(ladderBase * (1 + record + dmgCapTraitValue(player.loadout, capClass) + channel.active));
+        : Math.trunc(scaledBase * (1 + record + dmgCapTraitValue(player.loadout, capClass) + channel.active));
       evaluated.push({
         log: line.log,
         characterType,
         predicted,
         cap: line.cap,
         unresolved: summon ? 0 : channel.unresolved,
-        ladderBase,
+        ladderBase: scaledBase,
       });
     }
 

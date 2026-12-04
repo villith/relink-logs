@@ -531,8 +531,13 @@ export const EventsTab = ({ stream, labels, playerData }: EventsTabProps) => {
   // The party's observed on-grid K sets, from the UNFILTERED stream — a
   // filter must not change what counts as an actor's known grid states.
   const gridStates = useMemo(
-    () => buildGridStates(allRows, (actor) => loadout.get(actor)?.characterType),
-    [allRows, loadout]
+    () =>
+      buildGridStates(
+        allRows,
+        (actor) => loadout.get(actor)?.characterType,
+        (actor) => capUp[String(actor)]?.mult
+      ),
+    [allRows, loadout, capUp]
   );
   // What the metric, the side, the kinds and the pins left. The column funnels
   // read their values from THIS — before their own narrowing — so ticking one

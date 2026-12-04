@@ -266,11 +266,11 @@ pub struct DamageEvent {
     /// array form on read.
     #[serde(default, with = "serde_bytes")]
     pub instance_snapshot: Option<Vec<u8>>,
-    /// Raw SOURCE-actor-instance window `0x2480..0x24A0` (32 bytes), captured
+    /// Raw SOURCE-actor-instance window `0x24E0..0x2500` (32 bytes; `0x2480..0x24A0` before v2.1.1), captured
     /// pre-call (the builder computed this hit from pre-call state), and only
     /// for attackers whose own record carries a party slot — the offsets are
     /// verified against the `Pl####` layout alone. Known residents: elemental
-    /// base `+0x2488`, at-cap overflow k `+0x249C`; the rest of the window is
+    /// base `+0x24E8`, at-cap overflow k `+0x24FC`; the rest of the window is
     /// captured for future interpretation.
     #[serde(default, with = "serde_bytes")]
     pub source_snapshot: Option<Vec<u8>>,
@@ -283,7 +283,7 @@ pub struct DamageEvent {
     /// pointer (the same pointer [`DamageEvent::source_snapshot`] is read
     /// from) in two RE-verified hops, both already load-bearing elsewhere in
     /// this repo (`cap_oracle.rs` / `dmg_oracle.rs`): `holder =
-    /// *(attacker+0x2300)`, then `record = holder.vtable[0x9f0](holder)` — a
+    /// *(attacker+0x2360)`, then `record = holder.vtable[0xa10](holder)` — a
     /// `this`-only virtual getter, the same one the game's own damage
     /// formula calls. Known residents of the window: `+0x1C` SBA class
     /// dmg%, `+0x24` Skill class dmg% (damage-head formula tree, "record
@@ -544,6 +544,12 @@ pub struct PlayerIdentityEvent {
     /// The same for Skybound Arts (store type 105 + 106).
     #[serde(default)]
     pub limit_bonus_cap_sba: Option<f32>,
+    /// The multiplicative cap-up game v2.1.1 added (`record+0x40`, the sum of
+    /// the `limit_bonus_param` type-146 bonuses, scaled by 0.01): the builder
+    /// multiplies the truncated base cap by `1 + this` before the additive
+    /// total. `None` on older logs, where the term did not exist.
+    #[serde(default)]
+    pub cap_up_mult: Option<f32>,
 }
 
 /// Training-room ("Trial") lifecycle. The training room has no flow object and

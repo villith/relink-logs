@@ -29,23 +29,24 @@ const CAP_TERM_SITE_SIG: &str = "c3 cc ' 41 57 41 56 41 55 41 54 56 57 55 53 48 
      c5 f8 29 74 24 70 4c 89 4c 24 60 48 c7 02 00 00 00 00 4c 8b 69 20 48 8b 69 28";
 
 /// The DamageInstance builder (`FUN_1409c1cf0`), which computes the cap as
-/// `(int)((1 + Σ cap-up − Σ cap-down) × trunc(baseCap))`. Detoured only to arm
+/// `(int)((1 + Σ cap-up − Σ cap-down) × (trunc(baseCap) × (1 + record[+0x40] × 0.01)))`
+/// (the record multiplier is new in v2.1.1). Detoured only to arm
 /// [`BuildGuard`] around it, so the chokepoint detour records the terms of
 /// THIS hit and nothing else.
 ///
 /// Its `push`/`sub`/`vmovaps` prologue is shared with 58 other functions, so
 /// the pattern runs on through the xmm spill block to the distinctive
-/// `lea r14,[rcx+0x22f0]`.
-/// sigscan 2026-08-08: exactly 1 match, target_rva=0x9c1cf0 (v2.0.4).
+/// `lea r15,[rcx+0x2350]`.
+/// sigscan 2026-12-03: exactly 1 match, target_rva=0x9dd3e0 (v2.1.1).
 const DAMAGE_INSTANCE_BUILD_SIG: &str =
-    "cc cc cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec 58 01 00 00 \
-     48 8d ac 24 80 00 00 00 c5 78 29 bd c0 00 00 00 c5 78 29 b5 b0 00 00 00 \
-     c5 78 29 ad a0 00 00 00 c5 78 29 a5 90 00 00 00 c5 78 29 9d 80 00 00 00 \
-     c5 78 29 55 70 c5 78 29 4d 60 c5 78 29 45 50 c5 f8 29 7d 40 c5 f8 29 75 30 \
-     48 c7 45 28 fe ff ff ff 4c 89 c3 48 89 d6 48 89 cf 4c 8d b1 f0 22 00 00";
+    "cc cc cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec 48 01 00 00 \
+     48 8d ac 24 80 00 00 00 c5 78 29 bd b0 00 00 00 c5 78 29 b5 a0 00 00 00 \
+     c5 78 29 ad 90 00 00 00 c5 78 29 a5 80 00 00 00 c5 78 29 5d 70 \
+     c5 78 29 55 60 c5 78 29 4d 50 c5 78 29 45 40 c5 f8 29 7d 30 c5 f8 29 75 20 \
+     48 c7 45 18 fe ff ff ff 4c 89 c3 48 89 d6 48 89 cf 4c 8d b9 ? ? ? ?";
 
 /// `FUN_1406cf390` — the aggregator over the four global effect-provider lists
-/// (`+0xb860`/`+0xb868` per list, which its prologue loads). The builder calls
+/// (`+0xbbe0`/`+0xbbe8` per list, which its prologue loads). The builder calls
 /// it twice, `fVar4 = f(2, …)` and `fVar5 = f(0x22, …)`.
 ///
 /// Detoured ONLY to cross-check the chokepoint walk: this function funnels
@@ -101,8 +102,8 @@ const MAX_ENTRIES: usize = 256;
 /// them. All of this is read off the `FUN_1409c1cf0` decompile.
 ///
 /// The holder is reached through the builder's FIRST argument, not the
-/// DamageInstance: `*(arg1 + 0x2300)`.
-const BUILD_STATUS_HOLDER: usize = 0x2300;
+/// DamageInstance: `*(arg1 + 0x2360)`.
+const BUILD_STATUS_HOLDER: usize = 0x2360; // 2.0.6: 0x2300
 /// The holder's status vector. The decompile indexes a `longlong *` as
 /// `[0x15f]`/`[0x160]`, which are POINTER indices — in bytes, `+0xAF8`/`+0xB00`.
 const HOLDER_STATUS_LIST_BEGIN: usize = 0xAF8;
@@ -117,12 +118,12 @@ const HOLDER_STATUS_LIST_END: usize = 0xB00;
 /// the value virtual on the pointer the cast RETURNS, and under multiple
 /// inheritance that is an adjusted subobject pointer. Calling the slot on the
 /// raw `StatusBase*` would read a different vtable.
-const RT_DYNAMIC_CAST_RVA: usize = 0x49614dc; // 2.0.5: 0x4960a4c
-/// Source type for that cast — `StatusBase::RTTI_Type_Descriptor` (v2.0.6).
-const STATUS_BASE_TD_RVA: usize = 0x6ebf620; // 2.0.5: 0x6ebe620
-/// Target type — `IStatusDamageLimitBuff::RTTI_Type_Descriptor` (v2.0.6),
+const RT_DYNAMIC_CAST_RVA: usize = 0x4a18b6c; // 2.0.6: 0x49614dc
+/// Source type for that cast — `StatusBase::RTTI_Type_Descriptor` (v2.1.1).
+const STATUS_BASE_TD_RVA: usize = 0x6fb4390; // 2.0.6: 0x6ebf620
+/// Target type — `IStatusDamageLimitBuff::RTTI_Type_Descriptor` (v2.1.1),
 /// from the `.?AV` name walk (the TD sits 0x10 before the name string).
-const DAMAGE_LIMIT_BUFF_TD_RVA: usize = 0x6e62560; // 2.0.5: 0x6e61560
+const DAMAGE_LIMIT_BUFF_TD_RVA: usize = 0x6f56ff0; // 2.0.6: 0x6e62560
 /// Virtual slot on the cast-to interface returning the buff's cap contribution.
 const DAMAGE_LIMIT_BUFF_VALUE_SLOT: usize = 8;
 /// u32 `status.tbl` StatusId, the same offset `status.rs` reads.
@@ -131,8 +132,8 @@ const STATUS_ID_OFFSET: usize = 0x50;
 const MAX_STATUSES: usize = 256;
 
 /// The holder virtual returning the player record the cap-up fields live on
-/// (`lVar24 = (**(code **)(*plVar23 + 0x9f0))(plVar23)`). A `this`-only getter.
-const HOLDER_PLAYER_RECORD_SLOT: usize = 0x9f0;
+/// (`lVar24 = (**(code **)(*plVar23 + 0xa10))(plVar23)`). A `this`-only getter.
+const HOLDER_PLAYER_RECORD_SLOT: usize = 0xa10; // 2.0.6: 0x9f0
 
 /// The record's three cap-up fields, in percent (the builder scales by 0.01).
 /// Which one applies is chosen by the DamageInstance's class flags — this is
@@ -140,6 +141,8 @@ const HOLDER_PLAYER_RECORD_SLOT: usize = 0x9f0;
 const RECORD_CAP_UP_NORMAL: usize = 0x28;
 const RECORD_CAP_UP_SKILL: usize = 0x30;
 const RECORD_CAP_UP_SBA: usize = 0x34;
+/// v2.1.1: the multiplier on the truncated base cap, in percent.
+const RECORD_CAP_MULT: usize = 0x40;
 /// `instance+0xf0` bits selecting between them: neither = Normal, `0x10000` =
 /// Skill, `0x40000` = Skybound Art (and 0x40000 wins over 0x10000).
 const CLASS_FLAG_SKILL: u32 = 0x10000;
@@ -541,7 +544,7 @@ fn run_term_site(
 }
 
 /// The overmastery-style cap-up the builder reads off the player record, as
-/// `(selected_class, selected_value, normal, skill, sba)` in builder units
+/// `(selected_class, selected_value, normal, skill, sba, mult)` in builder units
 /// (already scaled by 0.01).
 ///
 /// This is the `fVar28` half of the record path. The `fVar27` half is NOT here:
@@ -554,7 +557,7 @@ fn run_term_site(
 fn overmastery_terms(
     context: usize,
     instance: usize,
-) -> Option<(&'static str, f32, f32, f32, f32)> {
+) -> Option<(&'static str, f32, f32, f32, f32, f32)> {
     let module_base = crate::hooks::diag::MODULE_BASE.load(std::sync::atomic::Ordering::Relaxed);
     if module_base == 0 {
         return None;
@@ -580,6 +583,7 @@ fn overmastery_terms(
     let normal = read_f32_guarded(record, RECORD_CAP_UP_NORMAL)? * 0.01;
     let skill = read_f32_guarded(record, RECORD_CAP_UP_SKILL)? * 0.01;
     let sba = read_f32_guarded(record, RECORD_CAP_UP_SBA)? * 0.01;
+    let mult = read_f32_guarded(record, RECORD_CAP_MULT)? * 0.01;
 
     let class_flags = read_u32_guarded(instance, INSTANCE_CLASS_FLAGS);
     let (name, selected) = if class_flags & CLASS_FLAG_SBA != 0 {
@@ -589,7 +593,7 @@ fn overmastery_terms(
     } else {
         ("normal", normal)
     };
-    Some((name, selected, normal, skill, sba))
+    Some((name, selected, normal, skill, sba, mult))
 }
 
 /// Records what `FUN_1406cf390` returned for this param id.
@@ -631,7 +635,7 @@ fn run_container_aggregate(
 fn emit_oracle_line(
     instance: usize,
     buffs: &[(u32, f32)],
-    overmastery: Option<(&'static str, f32, f32, f32, f32)>,
+    overmastery: Option<(&'static str, f32, f32, f32, f32, f32)>,
 ) {
     let terms = take_terms();
     let aggregates = take_aggregates();
@@ -639,8 +643,8 @@ fn emit_oracle_line(
         return;
     }
     let overmastery_csv = match overmastery {
-        Some((name, selected, normal, skill, sba)) => {
-            format!("sel:{name}:{selected:.6},n:{normal:.6},s:{skill:.6},b:{sba:.6}")
+        Some((name, selected, normal, skill, sba, mult)) => {
+            format!("sel:{name}:{selected:.6},n:{normal:.6},s:{skill:.6},b:{sba:.6},m:{mult:.6}")
         }
         None => String::new(),
     };

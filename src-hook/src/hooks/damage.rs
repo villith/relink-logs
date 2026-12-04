@@ -751,7 +751,7 @@ impl OnProcessDamageHook {
 
         // Runtime-extras evaluator resolution: the cap builder's one remaining
         // unidentified additive term is a virtual `+0x70` on the object at
-        // `attacker+0x22F0` (the per-action flat extras — Eustace 115/130/140,
+        // `attacker+0x2350` (the per-action flat extras — Eustace 115/130/140,
         // Id's +5/+20). The object's class could not be pinned statically, so
         // log its vtable and the slot target once per distinct vtable; feeding
         // the RVAs back through SymbolAt/Decompile closes the term.
@@ -774,7 +774,7 @@ impl OnProcessDamageHook {
                 use crate::hooks::diag::{read_ptr_guarded, MODULE_BASE};
                 static SEEN: std::sync::Mutex<Vec<(usize, u32)>> =
                     std::sync::Mutex::new(Vec::new());
-                if let Some((obj, vtable, slot70)) = read_ptr_guarded(src, 0x22f0)
+                if let Some((obj, vtable, slot70)) = read_ptr_guarded(src, 0x2350)
                     .filter(|obj| *obj != 0)
                     .and_then(|obj| Some((obj, read_ptr_guarded(obj, 0)?)))
                     .and_then(|(obj, vt)| Some((obj, vt, read_ptr_guarded(vt, 0x70)?)))
@@ -1960,26 +1960,26 @@ fn read_actor_hp_pair(instance: usize) -> Option<(u64, u64)> {
 /// is the point: a blob captures what a named field cannot.
 pub(crate) const INSTANCE_SNAPSHOT_START: usize = 0xC0;
 pub(crate) const INSTANCE_SNAPSHOT_LEN: usize = 0x340 - 0xC0;
-/// Attacker extras window: `0x2480..0x24A0` (elemental base +0x2488,
-/// at-cap overflow k +0x249C). Player-family instances only.
-pub(crate) const SOURCE_SNAPSHOT_START: usize = 0x2480;
+/// Attacker extras window: `0x24E0..0x2500` (elemental base +0x24E8,
+/// at-cap overflow k +0x24FC). Player-family instances only.
+pub(crate) const SOURCE_SNAPSHOT_START: usize = 0x24E0; // 2.0.6: 0x2480
 pub(crate) const SOURCE_SNAPSHOT_LEN: usize = 0x20;
 
 /// The attacker's per-player stats record, one dereference off the
 /// specified-instance pointer this file already resolves as `pre_call_source_ptr`
 /// (== the damage-head formula tree's "attacker"/"this"). The damage builder
-/// `FUN_1409c1cf0` computes a local `slice = attacker + 0x22F0` (pure address
-/// arithmetic — `lea r14,[rcx+0x22f0]` in its own prologue, no dereference) and
-/// then reads `holder = *(slice + 0x10)`, i.e. `*(attacker + 0x2300)`. Same
+/// `FUN_1409c1cf0` computes a local `slice = attacker + 0x2350` (pure address
+/// arithmetic — `lea r15,[rcx+0x2350]` in its own prologue, no dereference) and
+/// then reads `holder = *(slice + 0x10)`, i.e. `*(attacker + 0x2360)`. Same
 /// constant `cap_oracle.rs`'s `BUILD_STATUS_HOLDER` and `dmg_oracle.rs`'s
 /// `SLICE_STATUS_HOLDER` (relative to `slice`) already read off this exact
 /// decompile.
-const RECORD_HOLDER_OFFSET: usize = 0x2300;
+const RECORD_HOLDER_OFFSET: usize = 0x2360; // 2.0.6: 0x2300
 /// The holder's `this`-only player-record getter — a virtual call, not a plain
-/// field read: `(**(code**)(*holder + 0x9f0))(holder)`. The same slot
+/// field read: `(**(code**)(*holder + 0xa10))(holder)`. The same slot
 /// `cap_oracle.rs`'s `HOLDER_PLAYER_RECORD_SLOT` and `dmg_oracle.rs`'s constant
 /// of the same name call to read the cap-up / damage-head record fields.
-const HOLDER_PLAYER_RECORD_SLOT: usize = 0x9f0;
+const HOLDER_PLAYER_RECORD_SLOT: usize = 0xa10; // 2.0.6: 0x9f0
 /// Record window covering the two class dmg% fields the damage-head formula
 /// tree calls "the record twin of the cap's fused record": `+0x1C` SBA,
 /// `+0x24` Skill. Both `f32` (per `dmg_oracle.rs`'s `read_f32_guarded` reads
@@ -1993,9 +1993,9 @@ pub(crate) const RECORD_SNAPSHOT_LEN: usize = 0x10;
 /// frames to the exe and skip system DLLs (exe is ~123 MB; 256 MB gives it
 /// room). A bare `checked_sub(module_base)` only rejects addresses BELOW the
 /// module — an ordinary heap pointer sits far ABOVE it and would pass that
-/// check, so on a future patch a garbage-but-mapped chain (`attacker+0x2300`
+/// check, so on a future patch a garbage-but-mapped chain (`attacker+0x2360`
 /// resolving to unrelated heap data with some non-zero value at what used to
-/// be +0x9F0) would transmute-call through an arbitrary address on the game
+/// be +0xA10) would transmute-call through an arbitrary address on the game
 /// thread instead of failing closed.
 const MODULE_IMAGE_SPAN: usize = 0x1000_0000;
 
@@ -2022,7 +2022,7 @@ pub(crate) fn within_module_image(addr: usize, module_base: usize) -> bool {
 /// exactly the shape that check has to catch.
 ///
 /// Accepted residual: an in-image-but-WRONG slot value — a future vtable
-/// reshuffle that lands some other function at `+0x9f0` — calls that
+/// reshuffle that lands some other function at `+0xa10` — calls that
 /// function with `holder` as `this`. Nothing here can catch that; it is the
 /// same residual every other virtual call in this file already carries
 /// unguarded (`actor_type_id`'s vtable dispatch, for one).

@@ -23,7 +23,7 @@
 //! (`examples/legality_bonus_probe.rs`) found 5 off-lot bonuses in 4526
 //! readings — three of them guaranteed-variant boss summons, which the name
 //! union covers, and two of them Behemoth III carrying a boss-set id, which it
-//! does not. Eleven of the 22 bonus ids are granted by exactly four summons
+//! does not. Eleven of the bonus ids are granted by exactly four summons
 //! (Rolan, Lucilius, Beelzebub, Lilith) and reach higher magnitudes for the
 //! same eleven effects, so one of those elsewhere is genuinely off-table.
 //!
@@ -612,9 +612,9 @@ mod tests {
     #[test]
     fn the_table_loads_every_summon_and_keeps_the_rolled_split() {
         let table = stock_summons();
-        assert_eq!(table.len(), 189);
+        assert_eq!(table.len(), 202);
         let rolled = table.values().filter(|entry| entry.rolled).count();
-        assert_eq!((rolled, table.len() - rolled), (152, 37));
+        assert_eq!((rolled, table.len() - rolled), (165, 37));
     }
 
     #[test]
@@ -1097,13 +1097,13 @@ mod tests {
     }
 
     /// The watch list must resolve against the real tables: each of the six
-    /// names owns a rolled and a guaranteed id, so a lang regeneration that
-    /// loses the names would silently disable the report — pin the size and
-    /// the two ids the tests roll with.
+    /// names owns a rolled and a guaranteed id, and the four the v2.1.1 lot
+    /// reaches own a third. A lang regeneration that loses the names would
+    /// silently disable the report — pin the size and the ids the tests roll with.
     #[test]
     fn the_watch_list_resolves_to_all_six_bosses() {
         let watched = &summon_rules().perfect_watched;
-        assert_eq!(watched.len(), PERFECT_WATCHED_NAMES.len() * 2);
+        assert_eq!(watched.len(), PERFECT_WATCHED_NAMES.len() * 2 + 4);
         assert!(watched.contains(&LUCILIUS_ROLLED));
         assert!(watched.contains(&BEHEMOTH_III_ROLLED));
         assert!(watched.contains(&VRAZAREK_III));

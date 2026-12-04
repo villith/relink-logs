@@ -123,6 +123,12 @@ export const ladderCurveFor = (
   return table[hash] ?? null;
 };
 
+/** v2.1.1: the builder multiplies the truncated base by `1 + mult` (the
+ * captured `PlayerCapUp.mult`) before the additive total, in single precision
+ * — f32(1.05) sits below 1.05, enough to move the final trunc by one. */
+export const scaledCapBase = (base: number, mult: number | null | undefined): number =>
+  mult === null || mult === undefined || mult <= 0 ? base : f(base * f(1 + mult));
+
 /** The game's own fused cap-up for one hit — `cap / base − 1`, the number every
  * derived source must reconcile against. Per hit, so it tracks mid-fight
  * changes the load-time capture cannot. */

@@ -132,9 +132,10 @@ export const CapTab = () => {
     () =>
       buildGridStates(
         hits.map((hit) => ({ sourceIndex: hit.sourceIndex, capHit: hit.hit })),
-        (actor) => playersByActor.get(actor)?.characterType
+        (actor) => playersByActor.get(actor)?.characterType,
+        (actor) => capUp[String(actor)]?.mult
       ),
-    [hits, playersByActor]
+    [hits, playersByActor, capUp]
   );
 
   // One source of truth for the loadout + conditions both panels explain —

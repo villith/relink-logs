@@ -33,11 +33,11 @@ use crate::process::Process;
 // v2.0.2 direct-entry signatures (sigscan-verified: 1 match each, cursor at the entry).
 // Both anchor on the preceding function's `ret` + int3 padding, then the target prologue.
 //   dispatcher: c3 cc cc | 55 56 57 53 48 83 ec 38 ...  (0x638690)
-//   onInstall:  c3 cc cc cc | 56 57 48 83 ec 68 48 89 ce ...  (0x277bc60)
+//   onInstall:  c3 cc cc cc | 55 56 57 53 48 83 ec 68 ...  (2.1.1 gave it an SEH frame)
 const ON_RECEPTION_FLOW_DISPATCH_SIG: &str =
     "c3 cc cc ' 55 56 57 53 48 83 ec 38 48 8d 6c 24 30 48 c7 45 00 fe ff ff ff 48 89 ce c1 ea 14";
 const ON_ENDLESS_BUFF_INSTALL_SIG: &str =
-    "c3 cc cc cc ' 56 57 48 83 ec 68 48 89 ce 48 8d 91 c0 00 00 00 48 8d 05";
+    "c3 cc cc cc ' 55 56 57 53 48 83 ec 68 48 8d 6c 24 60 48 c7 45 00 fe ff ff ff 48 89 ce 48 8d 91 c0 00 00 00 48 8d 05";
 // EndlessModeQuestManager destructor FUN_14060d7b0 (0x60d7b0), a clean 1-arg entry
 // `fn(rcx=manager)`. The manager is created at run start and freed ONCE at run end (its
 // base stayed stable across all rooms in a run — only the per-room reception FLOW churns),
@@ -46,7 +46,7 @@ const ON_ENDLESS_BUFF_INSTALL_SIG: &str =
 // the preceding `ret`+int3 padding then the distinctive large-frame prologue; sigscan = 1
 // match resolving to 0x60d7b0.
 const ON_ENDLESS_MGR_DTOR_SIG: &str =
-    "cc cc cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec 78 04 00 00 48 8d ac 24 80 00 00 00 c5 f8 29 bd e0 03 00 00";
+    "cc cc cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec d8 04 00 00 48 8d ac 24 80 00 00 00 c5 f8 29 bd 40 04 00 00";
 
 /// Quest-type value (decoded `(edx >> 0x14) & 0xf` in the dispatcher) that selects the
 /// EndlessMode reception flow — i.e. a Conflux run being set up.

@@ -99,6 +99,10 @@
     "key": "TXT_SMN_So3a00_2",
     "text": "Vrazarek, Drago del Fuoco II"
   },
+  "211833b7": {
+    "key": "TXT_SMN_So2100_3",
+    "text": "Melmadoro III"
+  },
   "239f769f": {
     "key": "TXT_SMN_So3700_3",
     "text": "Behemot III"
@@ -115,9 +119,17 @@
     "key": "TXT_SMN_So3b00_2",
     "text": "Wilinus, Drago del Ghiaccio II"
   },
+  "28685874": {
+    "key": "TXT_SMN_So0200",
+    "text": "Rolan"
+  },
   "299c1a08": {
     "key": "TXT_SMN_So5000_1",
     "text": "Celestiane incoraggianti"
+  },
+  "2cac4e75": {
+    "key": "TXT_SMN_So5900",
+    "text": "Arbitro"
   },
   "2e3ce3d9": {
     "key": "TXT_SMN_So2900_2",
@@ -186,6 +198,10 @@
   "3dd9ecee": {
     "key": "TXT_SMN_So2600_1",
     "text": "Vortice di fuoco"
+  },
+  "3f572a17": {
+    "key": "TXT_SMN_So4600_3",
+    "text": "Topptiroo A III"
   },
   "3fd89c3a": {
     "key": "TXT_SMN_So4600_2",
@@ -283,6 +299,10 @@
     "key": "TXT_SMN_So1200_2",
     "text": "Mascalzone II"
   },
+  "5586721f": {
+    "key": "TXT_SMN_So0000",
+    "text": "Lucilius"
+  },
   "576310df": {
     "key": "TXT_SMN_So5000_3",
     "text": "Celestiane incoraggianti III"
@@ -347,6 +367,10 @@
     "key": "TXT_SMN_So3800_3",
     "text": "Ennugi III"
   },
+  "6aa2d611": {
+    "key": "TXT_SMN_So6400_3",
+    "text": "Ruota divina III"
+  },
   "6b514309": {
     "key": "TXT_SMN_So2400_2",
     "text": "Ahriman II"
@@ -379,6 +403,10 @@
     "key": "TXT_SMN_So4900_1",
     "text": "Furycane"
   },
+  "7a3e67c2": {
+    "key": "TXT_SMN_So3e00_3",
+    "text": "Radis, Drago Bianco III"
+  },
   "7a46e50e": {
     "key": "TXT_SMN_So1d00_2",
     "text": "Geoalligatore II"
@@ -386,6 +414,10 @@
   "7a7615d3": {
     "key": "TXT_SMN_So4300_2",
     "text": "Cobra II"
+  },
+  "7a9deb3d": {
+    "key": "TXT_SMN_So3900_3",
+    "text": "Drago antico III"
   },
   "7e154422": {
     "key": "TXT_SMN_So5100_3",
@@ -531,6 +563,10 @@
     "key": "TXT_SMN_So9200",
     "text": "Beelzebub"
   },
+  "a9dd5819": {
+    "key": "TXT_SMN_So9200",
+    "text": "Beelzebub"
+  },
   "aa2bbdbf": {
     "key": "TXT_SMN_So1c00_2",
     "text": "Viverna anziana II"
@@ -591,6 +627,10 @@
     "key": "TXT_SMN_So3600_2",
     "text": "Rapace d'ossidiana II"
   },
+  "c2dca1ef": {
+    "key": "TXT_SMN_So6300_3",
+    "text": "Piccola tenaglia III"
+  },
   "c2f91a7f": {
     "key": "TXT_SMN_So1100_3",
     "text": "Guerriero goblin III"
@@ -627,6 +667,10 @@
     "key": "TXT_SMN_So4b00_2",
     "text": "Managarmr II"
   },
+  "d62e130b": {
+    "key": "TXT_SMN_So5f00",
+    "text": "Gatto"
+  },
   "d6387caa": {
     "key": "TXT_SMN_So0e00_2",
     "text": "Goblin gladiatore II"
@@ -646,6 +690,10 @@
   "dbd2f84e": {
     "key": "TXT_SMN_So4b00_3",
     "text": "Managarmr III"
+  },
+  "dce27d2a": {
+    "key": "TXT_SMN_So4500",
+    "text": "Lilith"
   },
   "ddb21c31": {
     "key": "TXT_SMN_So5100_1",
@@ -698,6 +746,10 @@
   "ef973d88": {
     "key": "TXT_SMN_So5200_1",
     "text": "Corpo dei Lupi Argentei"
+  },
+  "f052977f": {
+    "key": "TXT_SMN_So3f00_3",
+    "text": "Evyl, Drago Nero III"
   },
   "f1c229f7": {
     "key": "TXT_SMN_So3a00_2",

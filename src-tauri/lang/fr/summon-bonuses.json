@@ -3,9 +3,17 @@
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
     "text": "Taux critique renforcé"
   },
+  "1c02614a": {
+    "key": "TXT_LBP_EFF_TITLE_ATK01",
+    "text": "Attaque renforcée"
+  },
   "2270bc40": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
     "text": "Limite de soins renforcée"
+  },
+  "2c0785cc": {
+    "key": "TXT_LBP_EFF_TITLE_HP01",
+    "text": "Santé renforcée"
   },
   "2ea9ca80": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
@@ -15,13 +23,21 @@
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Lim. de dégâts de comp. renforcée"
   },
+  "31ae119a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
+    "text": "Attaque des compétences renforcée"
+  },
   "33c0d50c": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Dégâts d'Art céleste renforcés"
+    "text": "Attaque des Arts célestes renforcée"
+  },
+  "36a671ff": {
+    "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
+    "text": "Lim. de dégâts d'att. nor. renforcée"
   },
   "54b09a37": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Dégâts de chain burst renforcés"
+    "text": "Attaque des chain bursts renforcée"
   },
   "5a1d2c89": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
@@ -29,19 +45,39 @@
   },
   "5a39d81b": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Dégâts de chain burst renforcés"
+    "text": "Attaque des chain bursts renforcée"
+  },
+  "60684f1b": {
+    "key": "TXT_LBP_EFF_TITLE_BREAK01",
+    "text": "Étourdissement renforcé"
+  },
+  "61d16de9": {
+    "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
+    "text": "Limite de soins renforcée"
+  },
+  "61d46be4": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
+    "text": "Attaque des Arts célestes renforcée"
   },
   "664e8e32": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Dégâts de compétence renforcés"
+    "text": "Attaque des compétences renforcée"
+  },
+  "6851ebae": {
+    "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
+    "text": "Attaque des chain bursts renforcée"
   },
   "75138d21": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Dégâts d'Art céleste renforcés"
+    "text": "Attaque des Arts célestes renforcée"
   },
   "9245dfa4": {
     "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
     "text": "Lim. de dégâts d'att. nor. renforcée"
+  },
+  "9eeadc57": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
+    "text": "Lim. de dég. d'Art céleste renforcée"
   },
   "a074a967": {
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
@@ -65,13 +101,17 @@
   },
   "af39a3fb": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Dégâts de compétence renforcés"
+    "text": "Attaque des compétences renforcée"
   },
   "bc4e92cb": {
     "key": "TXT_LBP_EFF_TITLE_HP01",
     "text": "Santé renforcée"
   },
   "ce70c58a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
+    "text": "Lim. de dégâts de comp. renforcée"
+  },
+  "d59642c4": {
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Lim. de dégâts de comp. renforcée"
   },
@@ -86,5 +126,9 @@
   "f7b0316f": {
     "key": "TXT_LBP_EFF_TITLE_BREAK01",
     "text": "Étourdissement renforcé"
+  },
+  "fe898cd5": {
+    "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
+    "text": "Taux critique renforcé"
   }
 }

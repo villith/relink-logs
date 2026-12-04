@@ -49,7 +49,7 @@
   },
   "109e2271": {
     "key": "TXT_SMN_So5700_3",
-    "text": "騎空団連合 ラファール III"
+    "text": "騎空団連合ラファール III"
   },
   "15ec425e": {
     "key": "TXT_SMN_So4200_2",
@@ -85,7 +85,7 @@
   },
   "1b9de0fa": {
     "key": "TXT_SMN_So5400_2",
-    "text": "シードホルム・ ガーディアンズ II"
+    "text": "シードホルム・ガーディアンズ II"
   },
   "1be16847": {
     "key": "TXT_SMN_So2200_1",
@@ -98,6 +98,10 @@
   "1e6543a3": {
     "key": "TXT_SMN_So3a00_2",
     "text": "火竜ヴレッザレク II"
+  },
+  "211833b7": {
+    "key": "TXT_SMN_So2100_3",
+    "text": "ゴールドスライム III"
   },
   "239f769f": {
     "key": "TXT_SMN_So3700_3",
@@ -115,9 +119,17 @@
     "key": "TXT_SMN_So3b00_2",
     "text": "氷竜ウィリヌス II"
   },
+  "28685874": {
+    "key": "TXT_SMN_So0200",
+    "text": "ローラン"
+  },
   "299c1a08": {
     "key": "TXT_SMN_So5000_1",
     "text": "願い託す空の民"
+  },
+  "2cac4e75": {
+    "key": "TXT_SMN_So5900",
+    "text": "レフェリー"
   },
   "2e3ce3d9": {
     "key": "TXT_SMN_So2900_2",
@@ -165,7 +177,7 @@
   },
   "38348e1e": {
     "key": "TXT_SMN_So3900_2",
-    "text": "エンシェント ドラゴン II"
+    "text": "エンシェントドラゴン II"
   },
   "391c7857": {
     "key": "TXT_SMN_So4d00_1",
@@ -177,7 +189,7 @@
   },
   "3c381dcd": {
     "key": "TXT_SMN_So0e00_1",
-    "text": "ゴブリン グラディエーター"
+    "text": "ゴブリングラディエーター"
   },
   "3c4f2b7d": {
     "key": "TXT_SMN_So4f00_1",
@@ -186,6 +198,10 @@
   "3dd9ecee": {
     "key": "TXT_SMN_So2600_1",
     "text": "フレイムシード"
+  },
+  "3f572a17": {
+    "key": "TXT_SMN_So4600_3",
+    "text": "セスラカ III"
   },
   "3fd89c3a": {
     "key": "TXT_SMN_So4600_2",
@@ -245,7 +261,7 @@
   },
   "513d05cc": {
     "key": "TXT_SMN_So5700_2",
-    "text": "騎空団連合 ラファール II"
+    "text": "騎空団連合ラファール II"
   },
   "514cf53b": {
     "key": "TXT_SMN_So5200_2",
@@ -277,11 +293,15 @@
   },
   "556da7b4": {
     "key": "TXT_SMN_So3900_2",
-    "text": "エンシェント ドラゴン II"
+    "text": "エンシェントドラゴン II"
   },
   "55815e99": {
     "key": "TXT_SMN_So1200_2",
     "text": "荒師子 II"
+  },
+  "5586721f": {
+    "key": "TXT_SMN_So0000",
+    "text": "ルシファー"
   },
   "576310df": {
     "key": "TXT_SMN_So5000_3",
@@ -347,6 +367,10 @@
     "key": "TXT_SMN_So3800_3",
     "text": "エンヌギ III"
   },
+  "6aa2d611": {
+    "key": "TXT_SMN_So6400_3",
+    "text": "神託の廻輪 III"
+  },
   "6b514309": {
     "key": "TXT_SMN_So2400_2",
     "text": "アーリマン II"
@@ -379,6 +403,10 @@
     "key": "TXT_SMN_So4900_1",
     "text": "フラカーン"
   },
+  "7a3e67c2": {
+    "key": "TXT_SMN_So3e00_3",
+    "text": "白竜ラディス III"
+  },
   "7a46e50e": {
     "key": "TXT_SMN_So1d00_2",
     "text": "ストンダイル II"
@@ -386,6 +414,10 @@
   "7a7615d3": {
     "key": "TXT_SMN_So4300_2",
     "text": "コブラ II"
+  },
+  "7a9deb3d": {
+    "key": "TXT_SMN_So3900_3",
+    "text": "エンシェントドラゴン III"
   },
   "7e154422": {
     "key": "TXT_SMN_So5100_3",
@@ -505,7 +537,7 @@
   },
   "a0c96959": {
     "key": "TXT_SMN_So5700_1",
-    "text": "騎空団連合 ラファール"
+    "text": "騎空団連合ラファール"
   },
   "a34bdecb": {
     "key": "TXT_SMN_So4600_3",
@@ -517,7 +549,7 @@
   },
   "a4f63a8f": {
     "key": "TXT_SMN_So5400_3",
-    "text": "シードホルム・ ガーディアンズ III"
+    "text": "シードホルム・ガーディアンズ III"
   },
   "a608aecd": {
     "key": "TXT_SMN_So5900",
@@ -531,6 +563,10 @@
     "key": "TXT_SMN_So9200",
     "text": "ベルゼバブ"
   },
+  "a9dd5819": {
+    "key": "TXT_SMN_So9200",
+    "text": "ベルゼバブ"
+  },
   "aa2bbdbf": {
     "key": "TXT_SMN_So1c00_2",
     "text": "エルダーワイバーン II"
@@ -541,11 +577,11 @@
   },
   "ad15d880": {
     "key": "TXT_SMN_So4800",
-    "text": "ヴォルカンボーラ・ ニヒラ"
+    "text": "ヴォルカンボーラ・ニヒラ"
   },
   "ae52556d": {
     "key": "TXT_SMN_So3200_2",
-    "text": "強襲型 ドロイタ・マザー II"
+    "text": "強襲型ドロイタ・マザー II"
   },
   "b360dd8d": {
     "key": "TXT_SMN_So4400_1",
@@ -553,7 +589,7 @@
   },
   "b3c2f3a4": {
     "key": "TXT_SMN_So3200_1",
-    "text": "強襲型 ドロイタ・マザー"
+    "text": "強襲型ドロイタ・マザー"
   },
   "b44a8a02": {
     "key": "TXT_SMN_So4e00_3",
@@ -561,7 +597,7 @@
   },
   "b4cf26c6": {
     "key": "TXT_SMN_So5400_1",
-    "text": "シードホルム・ ガーディアンズ"
+    "text": "シードホルム・ガーディアンズ"
   },
   "b5449253": {
     "key": "TXT_SMN_So5000_1",
@@ -591,6 +627,10 @@
     "key": "TXT_SMN_So3600_2",
     "text": "ブラックラプター II"
   },
+  "c2dca1ef": {
+    "key": "TXT_SMN_So6300_3",
+    "text": "リトルスニッパー III"
+  },
   "c2f91a7f": {
     "key": "TXT_SMN_So1100_3",
     "text": "ゴブリンウォーリア III"
@@ -613,7 +653,7 @@
   },
   "ce0039d4": {
     "key": "TXT_SMN_So3900_3",
-    "text": "エンシェント ドラゴン III"
+    "text": "エンシェントドラゴン III"
   },
   "ce8e0b79": {
     "key": "TXT_SMN_So5000_2",
@@ -627,9 +667,13 @@
     "key": "TXT_SMN_So4b00_2",
     "text": "マナガルム II"
   },
+  "d62e130b": {
+    "key": "TXT_SMN_So5f00",
+    "text": "猫"
+  },
   "d6387caa": {
     "key": "TXT_SMN_So0e00_2",
-    "text": "ゴブリン グラディエーター II"
+    "text": "ゴブリングラディエーター II"
   },
   "d751d8d2": {
     "key": "TXT_SMN_So2a00_2",
@@ -646,6 +690,10 @@
   "dbd2f84e": {
     "key": "TXT_SMN_So4b00_3",
     "text": "マナガルム III"
+  },
+  "dce27d2a": {
+    "key": "TXT_SMN_So4500",
+    "text": "リリス"
   },
   "ddb21c31": {
     "key": "TXT_SMN_So5100_1",
@@ -699,6 +747,10 @@
     "key": "TXT_SMN_So5200_1",
     "text": "白狼兵団"
   },
+  "f052977f": {
+    "key": "TXT_SMN_So3f00_3",
+    "text": "黒竜イーヴィル III"
+  },
   "f1c229f7": {
     "key": "TXT_SMN_So3a00_2",
     "text": "火竜ヴレッザレク II"
@@ -721,7 +773,7 @@
   },
   "f501285c": {
     "key": "TXT_SMN_So0e00_2",
-    "text": "ゴブリン グラディエーター II"
+    "text": "ゴブリングラディエーター II"
   },
   "f7eb57dd": {
     "key": "TXT_SMN_So4e00_2",

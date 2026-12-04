@@ -1,7 +1,7 @@
 import type { CharacterType } from "@/types";
 
 import type { CapHit } from "./capBreakdown";
-import { capConsistent, gameLadderBase, ladderCurveFor } from "./capLadder";
+import { capConsistent, gameLadderBase, ladderCurveFor, scaledCapBase } from "./capLadder";
 
 /**
  * The per-actor grid-state registry behind the cap card's transition verdict.
@@ -45,7 +45,8 @@ const SETTLING_TOLERANCE = 0.15;
 
 export const buildGridStates = (
   rows: readonly GridSourceRow[],
-  characterOf: (actorIndex: number) => CharacterType | undefined
+  characterOf: (actorIndex: number) => CharacterType | undefined,
+  capMultOf?: (actorIndex: number) => number | null | undefined
 ): GridStateMap => {
   const states: GridStateMap = new Map();
   for (const { sourceIndex, capHit } of rows) {
@@ -55,7 +56,7 @@ export const buildGridStates = (
     if (cap === null || cap <= 0 || rate === null || bucket === null) continue;
     const curve = ladderCurveFor(characterOf(sourceIndex), flags);
     if (curve === null) continue;
-    const base = gameLadderBase(curve, rate);
+    const base = scaledCapBase(gameLadderBase(curve, rate), bucket === "summon" ? 0 : capMultOf?.(sourceIndex));
     if (base <= 0 || !capConsistent(cap, base)) continue;
     const k = Math.round((100 * cap) / base);
     const buckets = states.get(sourceIndex) ?? new Map<CapBucket, GridKStates>();

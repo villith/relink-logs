@@ -1,9 +1,9 @@
 //! The magnitude a summon equip bonus DISPLAYS, and which effect it grants.
 //!
-//! Two id sets grant the same eleven effects: a standard set most summons draw
-//! from, and a higher-magnitude set granted only by Rolan, Lucilius, Beelzebub
-//! and Lilith (Healing Cap Up tops out at +50% in the first and +75% in the
-//! second). Judging whether a magnitude is reachable therefore has to compare
+//! Three id sets grant the same eleven effects: a standard set most summons
+//! draw from, a higher-magnitude set granted only by Rolan, Lucilius, Beelzebub
+//! and Lilith, and the v2.1.1 set the thirteen re-released summons roll (Healing
+//! Cap Up tops out at +50%, +75% and +120% respectively). Judging whether a magnitude is reachable therefore has to compare
 //! ACROSS the id boundary — a Behemoth III showing +75% is only provably
 //! impossible once its own Healing Cap Up id is known to stop at +50%. That
 //! comparison is what [`Bonus::effect`] exists for.
@@ -134,7 +134,7 @@ mod tests {
     /// it would go QUIET rather than fail, which is the worst failure mode
     /// available to a rule nobody is watching.
     #[test]
-    fn every_effect_owns_exactly_two_ids_of_one_unit() {
+    fn every_effect_owns_exactly_three_ids_of_one_unit() {
         let mut by_effect: std::collections::BTreeMap<&str, Vec<u32>> = Default::default();
         for (&id, bonus) in bonus_table() {
             by_effect.entry(bonus.effect.as_str()).or_default().push(id);
@@ -142,30 +142,30 @@ mod tests {
 
         assert_eq!(
             bonus_table().len(),
-            22,
-            "expected 22 summon equip-bonus ids"
+            33,
+            "expected 33 summon equip-bonus ids"
         );
         assert_eq!(by_effect.len(), 11, "expected 11 distinct effects");
 
         for (effect, ids) in &by_effect {
             assert_eq!(
                 ids.len(),
-                2,
-                "effect {effect} should own exactly two ids (a standard and a boss spelling)"
+                3,
+                "effect {effect} should own exactly three ids (standard, boss and v2.1.1)"
             );
             let units: Vec<bool> = ids.iter().map(|id| bonus_table()[id].percent).collect();
-            assert_eq!(
-                units[0], units[1],
+            assert!(
+                units.iter().all(|unit| *unit == units[0]),
                 "effect {effect} mixes percent and flat ids, so their magnitudes are not comparable"
             );
         }
     }
 
-    /// The boss set must actually out-reach the standard set for every effect.
-    /// If a regeneration flattened them, the magnitude rule could never fire
-    /// and the test above would still pass.
+    /// Each set must actually out-reach the one below it for every effect. If a
+    /// regeneration flattened them, the magnitude rule could never fire and the
+    /// test above would still pass.
     #[test]
-    fn one_id_of_each_effect_reaches_higher_than_the_other() {
+    fn every_id_of_an_effect_reaches_a_different_magnitude() {
         let mut by_effect: std::collections::BTreeMap<&str, Vec<f64>> = Default::default();
         for bonus in bonus_table().values() {
             let top = bonus.values.iter().copied().fold(f64::MIN, f64::max);
@@ -176,9 +176,13 @@ mod tests {
         }
 
         for (effect, tops) in &by_effect {
-            assert_ne!(
-                tops[0], tops[1],
-                "effect {effect}'s two ids reach the same magnitude, so no ceiling separates them"
+            let mut distinct = tops.clone();
+            distinct.sort_by(f64::total_cmp);
+            distinct.dedup();
+            assert_eq!(
+                distinct.len(),
+                tops.len(),
+                "two ids of effect {effect} reach the same magnitude, so no ceiling separates them"
             );
         }
     }

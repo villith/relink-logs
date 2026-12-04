@@ -1081,7 +1081,7 @@ export type LogEventPayload =
          * `src/pages/logs/view/events/damageSnapshot.ts` for the offset map
          * and the builder-populated (measured vs. unpopulated) distinction. */
         instance_snapshot: number[] | null;
-        /** Raw SOURCE-actor-instance window `0x2480..0x24A0` (32 bytes),
+        /** Raw SOURCE-actor-instance window `0x24E0..0x2500` (32 bytes),
          * captured pre-call, for attackers whose own record carries a party
          * slot. `null` otherwise. Mirrors
          * `protocol::DamageEvent::source_snapshot`. */
@@ -1147,6 +1147,7 @@ export type PlayerCapUp = {
   normal: number | null;
   skill: number | null;
   sba: number | null;
+  mult?: number | null;
 };
 
 /** Toolbox / Synthesis Helper — mirrors src-tauri/src/synthesis/mod.rs. */

@@ -1,10 +1,9 @@
 //! Sigil Synthesis prediction engine.
 //!
-//! Pure port of the game's synthesis algorithm (v2.0.2, reverse-engineered —
-//! see docs/superpowers/specs/2026-07-18-synthesis-helper-design.md). The
-//! hook takes the input snapshot in-process (game-reader crate, served over
-//! the toolbox RPC channel); everything here is deterministic and
-//! unit-testable.
+//! Pure port of the game's synthesis commit (RVA 0x1d10b40 in v2.1.1,
+//! reverse-engineered). The hook takes the input snapshot in-process
+//! (game-reader crate, served over the toolbox RPC channel); everything here
+//! is deterministic and unit-testable.
 
 use serde::{Deserialize, Serialize};
 
@@ -52,9 +51,9 @@ fn rank(s: &SynthesisSigil) -> u32 {
 
 /// Predict the result of synthesizing `a` + `b` under `snap`'s RNG state.
 ///
-/// Precondition: at least one of the four trait slots is non-empty (every
-/// real sigil has a first trait). Two fully-blank sigils would make the
-/// candidate list empty.
+/// Since v2.1.1 the result takes one trait from each sigil, so it never
+/// repeats either sigil's own pair. Exact for the two-trait sigils the game
+/// accepts as material ([`is_eligible`]).
 pub fn predict(snap: &SynthesisSnapshot, a: &SynthesisSigil, b: &SynthesisSigil) -> Prediction {
     let pair_key =
         trait_sum(a) + trait_sum(b) + (a.record_level.wrapping_add(b.record_level) as u32) as u64;
@@ -83,12 +82,33 @@ pub fn predict(snap: &SynthesisSnapshot, a: &SynthesisSigil, b: &SynthesisSigil)
     let weight_total = lo.wrapping_add(hi);
     let lucky = weight_total > 0 && (s % weight_total) >= lo;
 
-    let mut cand: Vec<u32> = [a.trait1, a.trait2, b.trait1, b.trait2]
-        .into_iter()
-        .filter(|&t| t != EMPTY_TRAIT)
-        .collect();
-    cand.sort_unstable();
-    let len = cand.len();
+    // The game works on a zero-filled four-slot list and treats slots 0-1 and
+    // 2-3 as the two sigils' pairs, whatever the count.
+    let mut slots = [0u32; 4];
+    let mut count = 0;
+    for t in [a.trait1, a.trait2, b.trait1, b.trait2] {
+        if t != EMPTY_TRAIT {
+            slots[count] = t;
+            count += 1;
+        }
+    }
+    debug_assert!(count > 0, "predict() called with two traitless sigils");
+
+    slots[..2].sort_unstable();
+    if count > 2 {
+        slots[2..count].sort_unstable();
+        if slots[2..count] < slots[..2] {
+            slots[..count].rotate_left(2);
+        }
+    }
+
+    let mut picked: Vec<u32> = Vec::with_capacity(2);
+    for pair in (0..count).step_by(2) {
+        s = xorshift32(s);
+        picked.push(slots[pair + (s & 1) as usize]);
+    }
+    picked.sort_unstable();
+    let len = picked.len();
     for i in 0..len {
         s = xorshift32(s);
         let rem = (len - i) as u32;
@@ -96,17 +116,12 @@ pub fn predict(snap: &SynthesisSnapshot, a: &SynthesisSigil, b: &SynthesisSigil)
         if r >= rem {
             r %= rem;
         }
-        cand.swap(i, i + r as usize);
+        picked.swap(i, i + r as usize);
     }
 
-    debug_assert!(
-        !cand.is_empty(),
-        "predict() called with two traitless sigils"
-    );
-
     Prediction {
-        trait1: cand[0],
-        trait2: cand.get(1).copied(),
+        trait1: picked[0],
+        trait2: picked.get(1).copied(),
         lucky,
     }
 }
@@ -357,48 +372,78 @@ mod tests {
         }
     }
 
-    /// Full predict() against an independently computed fixture:
-    /// A = {t 0x100 l11, t 0x200 l15, rec 5}, B = {t 0x300 l12, empty, rec 7}
-    /// pair_key = 0x100+0x200+0x300+(5+7) = 1548; counters empty -> n=1;
-    /// saved_seed = 42 -> warm = (9+1548+42) % 1000 = 599.
-    /// rng_state = 123456789; weights {38: (3,7)}.
-    /// Expected (Python reference): lucky = true, result = [0x300, 0x200] (0x100 last).
+    /// Full predict() against an independently computed fixture (a Python
+    /// model of the v2.1.1 commit's disassembly):
+    /// A = {t 0x100 l11, t 0x200 l15, rec 5}, B = {t 0x300 l12, t 0x400 l3, rec 7}
+    /// pair_key = 0x100+0x200+0x300+0x400+(5+7) = 2572; counters empty -> n=1;
+    /// saved_seed = 42 -> warm = (9+2572+42) % 1000 = 623.
+    /// rng_state = 123456789; weights {41: (3,7)}.
     #[test]
     fn predict_reference_fixture() {
         let a = sigil(0xA, 0x100, 11, 0x200, 15, 5);
-        let b = sigil(0xB, 0x300, 12, EMPTY_TRAIT, 0, 7);
+        let b = sigil(0xB, 0x300, 12, 0x400, 3, 7);
         let mut snap = SynthesisSnapshot {
             rng_state: 123_456_789,
             saved_seed: 42,
             ..Default::default()
         };
-        snap.level_weights.insert(38, (3, 7));
+        snap.level_weights.insert(41, (3, 7));
         let p = predict(&snap, &a, &b);
-        assert_eq!(p.trait1, 0x300);
-        assert_eq!(p.trait2, Some(0x200));
+        assert_eq!(p.trait1, 0x200);
+        assert_eq!(p.trait2, Some(0x400));
         assert!(p.lucky);
     }
 
-    /// The algorithm only sums the two sigils' contributions — order must not matter.
+    /// v2.1.1: the result takes exactly one trait from each base sigil, so it
+    /// can never repeat either base's own pair.
+    #[test]
+    fn predict_takes_one_trait_from_each_sigil() {
+        let a = sigil(0xA, 0x100, 11, 0x200, 11, 5);
+        let b = sigil(0xB, 0x300, 11, 0x400, 11, 7);
+        let from = |s: &SynthesisSigil, p: &Prediction| {
+            [Some(p.trait1), p.trait2]
+                .into_iter()
+                .filter(|t| *t == Some(s.trait1) || *t == Some(s.trait2))
+                .count()
+        };
+        for rng_state in 1..=500u32 {
+            let snap = SynthesisSnapshot {
+                rng_state,
+                saved_seed: 42,
+                ..Default::default()
+            };
+            let p = predict(&snap, &a, &b);
+            assert_eq!(
+                (from(&a, &p), from(&b, &p)),
+                (1, 1),
+                "rng {rng_state}: {p:?}"
+            );
+        }
+    }
+
+    /// Which sigil sits in which slot must not matter: the game orders the two
+    /// trait pairs itself before drawing.
     #[test]
     fn predict_is_symmetric() {
-        let a = sigil(0xA, 0x100, 11, 0x200, 15, 5);
+        let a = sigil(0xA, 0x900, 11, 0x200, 15, 5);
         let b = sigil(0xB, 0x300, 12, 0x400, 3, 7);
-        let mut snap = SynthesisSnapshot {
-            rng_state: 0xdead_beef,
-            saved_seed: 7,
-            ..Default::default()
-        };
-        snap.level_weights.insert(41, (10, 1));
-        assert_eq!(predict(&snap, &a, &b), predict(&snap, &b, &a));
+        for rng_state in 1..=200u32 {
+            let mut snap = SynthesisSnapshot {
+                rng_state,
+                saved_seed: 7,
+                ..Default::default()
+            };
+            snap.level_weights.insert(41, (10, 1));
+            assert_eq!(predict(&snap, &a, &b), predict(&snap, &b, &a));
+        }
     }
 
     /// Missing weight entry (or lo+hi == 0) can never be lucky, but the level
-    /// draw still advances the stream before the shuffle.
+    /// draw still advances the stream before the picks.
     #[test]
     fn predict_no_weights_is_never_lucky() {
         let a = sigil(0xA, 0x100, 11, 0x200, 15, 5);
-        let b = sigil(0xB, 0x300, 12, EMPTY_TRAIT, 0, 7);
+        let b = sigil(0xB, 0x300, 12, 0x400, 3, 7);
         let snap = SynthesisSnapshot {
             rng_state: 123_456_789,
             saved_seed: 42,
@@ -406,32 +451,32 @@ mod tests {
         };
         let p = predict(&snap, &a, &b);
         assert!(!p.lucky);
-        // Same draws as the reference fixture -> same shuffle outcome.
-        assert_eq!(p.trait1, 0x300);
-        assert_eq!(p.trait2, Some(0x200));
+        // Same draws as the reference fixture -> same outcome.
+        assert_eq!(p.trait1, 0x200);
+        assert_eq!(p.trait2, Some(0x400));
     }
 
     /// A pair counter shifts the warm-up by 9 per prior synthesis.
     #[test]
     fn predict_pair_counter_changes_warmup() {
         let a = sigil(0xA, 0x100, 11, 0x200, 15, 5);
-        let b = sigil(0xB, 0x300, 12, EMPTY_TRAIT, 0, 7);
+        let b = sigil(0xB, 0x300, 12, 0x400, 3, 7);
         let mut snap = SynthesisSnapshot {
             rng_state: 123_456_789,
             saved_seed: 42,
             ..Default::default()
         };
         let base = predict(&snap, &a, &b);
-        snap.pair_counters.insert(1548, 3); // n becomes 4 -> warm = 626 instead of 599
+        snap.pair_counters.insert(2572, 3); // n becomes 4 -> warm = 650 instead of 623
         let shifted = predict(&snap, &a, &b);
         assert_ne!(base, shifted);
-        // Python reference for warm=626: result [0x200, 0x300, 0x100]
-        assert_eq!(shifted.trait1, 0x200);
-        assert_eq!(shifted.trait2, Some(0x300));
+        // Python reference for warm=650.
+        assert_eq!(shifted.trait1, 0x400);
+        assert_eq!(shifted.trait2, Some(0x100));
     }
 
     /// Two eligible sigils A(0x100,0x300) + B(0x200,0x400), all traits lvl 11,
-    /// at rng 987654321 seed 42 -> predict() = (0x200, 0x300) not lucky
+    /// at rng 987654321 seed 42 -> predict() = (0x400, 0x300) not lucky
     /// (independent Python reference). trait_to_item maps the slot-1 trait.
     fn search_snap() -> SynthesisSnapshot {
         let mut snap = SynthesisSnapshot {
@@ -439,7 +484,7 @@ mod tests {
             saved_seed: 42,
             ..Default::default()
         };
-        snap.trait_to_item.insert(0x200, 0x9999);
+        snap.trait_to_item.insert(0x400, 0x9999);
         snap.sigils = vec![
             sigil(1, 0x100, 11, 0x300, 11, 5),
             sigil(2, 0x200, 11, 0x400, 11, 7),
@@ -447,12 +492,12 @@ mod tests {
         snap
     }
 
-    /// The one eligible pair (1,2) predicts (0x200, 0x300).
+    /// The one eligible pair (1,2) predicts (0x400, 0x300).
     #[test]
     fn search_finds_matching_pair() {
         let snap = search_snap();
         let q = SynthesisQuery {
-            trait1: 0x200,
+            trait1: 0x400,
             trait2: Some(0x300),
             any_order: false,
             require_lucky: false,
@@ -527,7 +572,7 @@ mod tests {
         snap.sigils.push(sigil(11, 0x100, 11, 0x300, 11, 5));
         snap.sigils.push(sigil(12, 0x100, 11, 0x300, 11, 5));
         let q = SynthesisQuery {
-            trait1: 0x200,
+            trait1: 0x400,
             trait2: Some(0x300),
             any_order: false,
             require_lucky: false,
@@ -544,7 +589,7 @@ mod tests {
         let snap = search_snap();
         let exact = SynthesisQuery {
             trait1: 0x300,
-            trait2: Some(0x200),
+            trait2: Some(0x400),
             any_order: false,
             require_lucky: false,
         };
@@ -552,7 +597,7 @@ mod tests {
         assert!(m.is_empty());
         let any = SynthesisQuery {
             trait1: 0x300,
-            trait2: Some(0x200),
+            trait2: Some(0x400),
             any_order: true,
             require_lucky: false,
         };
@@ -565,7 +610,7 @@ mod tests {
     fn search_require_lucky() {
         let snap = search_snap();
         let q = SynthesisQuery {
-            trait1: 0x200,
+            trait1: 0x400,
             trait2: Some(0x300),
             any_order: false,
             require_lucky: true,
@@ -574,13 +619,12 @@ mod tests {
         assert!(m.is_empty());
     }
 
-    /// Reference vector for the 4-candidate shuffle with a DUPLICATED trait
-    /// (duplicates must be kept): A = {0x100 l5, 0x300 l10, rec 2},
+    /// A trait both sigils carry can be drawn from each, giving a result that
+    /// holds it twice: A = {0x100 l5, 0x300 l10, rec 2},
     /// B = {0x300 l12, 0x400 l1, rec 3}; pair_key = 2821, seed 100 -> warm 930;
-    /// rng 987654321; ranksum 28, weights {28: (2,5)}.
-    /// Python reference: lucky = true, shuffled = [0x400, 0x300, 0x300, 0x100].
+    /// rng 987654321; ranksum 28, weights {28: (2,5)}. Python reference.
     #[test]
-    fn predict_four_candidates_with_duplicate() {
+    fn predict_can_draw_a_shared_trait_from_both_sigils() {
         let a = sigil(0xA, 0x100, 5, 0x300, 10, 2);
         let b = sigil(0xB, 0x300, 12, 0x400, 1, 3);
         let mut snap = SynthesisSnapshot {
@@ -590,7 +634,7 @@ mod tests {
         };
         snap.level_weights.insert(28, (2, 5));
         let p = predict(&snap, &a, &b);
-        assert_eq!(p.trait1, 0x400);
+        assert_eq!(p.trait1, 0x300);
         assert_eq!(p.trait2, Some(0x300));
         assert!(p.lucky);
     }
@@ -600,12 +644,11 @@ mod tests {
     /// order. Four sigils — two 0x200 sources and two 0x300 sources at mixed
     /// levels — each pair into the non-owned (0x200,0x300) result, so every
     /// viable pair is a genuine (non-redundant) match differing only in level
-    /// key. Trait levels don't feed the warm-up (only trait sums + record
-    /// levels do), so all four pairs still predict the target.
+    /// key. The rng is chosen so all four pairs predict the target.
     #[test]
     fn search_sorts_matches_by_input_levels() {
         let snap = SynthesisSnapshot {
-            rng_state: 1,
+            rng_state: 2,
             saved_seed: 1,
             sigils: vec![
                 sigil(1, 0x200, 15, 0xA3, 15, 1),

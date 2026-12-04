@@ -126,7 +126,7 @@ const STATUS_TERM_OFFSET: usize = 0x8;
 
 /// The ACTOR's current-action id (v2.0.3). Verified statically: FUN_140b06d20
 /// — the proven Pl2000 function that applies Burn with cause 1100 — compares
-/// `[RSI+0x1b690]` against `0x578` (1400 "Fourfold Vengeance (Dragonform)") and
+/// `[RSI+0x1ba50]` against `0x578` (1400 "Fourfold Vengeance (Dragonform)") and
 /// `0xdc` (220 "Light Blast Finisher"), both real Pl2000 action ids; ten
 /// further sites compare it against `0x320` (800, Chain Burst). A state enum
 /// would not coincide with the owning character's own action names.
@@ -134,7 +134,7 @@ const STATUS_TERM_OFFSET: usize = 0x8;
 /// ONLY ever read on a RESOLVED ACTOR: a `VMOVSS` float write exists at the
 /// same displacement on some other object type, so this offset is not
 /// universally an action id.
-const ACTOR_CURRENT_ACTION_OFFSET: usize = 0x1b690;
+const ACTOR_CURRENT_ACTION_OFFSET: usize = 0x1ba50; // 2.0.6: 0x1b690
 
 /// How many qwords of the init ctx struct to dump. The source handle sits at
 /// +0x38..0x48; the window is wide enough to catch an action id / magnitude

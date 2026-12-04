@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { capConsistent, gameCapUp, gameLadderBase, gameLadderTrace, isSummonClass, ladderCurveFor } from "./capLadder";
+import {
+  capConsistent,
+  gameCapUp,
+  gameLadderBase,
+  gameLadderTrace,
+  isSummonClass,
+  ladderCurveFor,
+  scaledCapBase,
+} from "./capLadder";
 
 describe("isSummonClass", () => {
   it("reads the builder's summon bit (bit 7 of the class flags)", () => {
@@ -167,6 +175,24 @@ describe("gameCapUp", () => {
   it("declines a non-positive base or cap", () => {
     expect(gameCapUp(152737, 0)).toBeNull();
     expect(gameCapUp(0, 5399)).toBeNull();
+  });
+});
+
+describe("scaledCapBase", () => {
+  // f32(0.05), as the hook stores `5.0 * 0.01`.
+  const FIVE_PERCENT = Math.fround(0.05);
+
+  it("scales the base by 1 + mult in single precision, as the 2.1.1 builder does", () => {
+    // f32(1.05) sits just below 1.05, so the product lands under the decimal
+    // answer — and trunc(14 x that) is 1,469,999, not 1,470,000.
+    expect(scaledCapBase(100_000, FIVE_PERCENT)).toBe(104999.9921875);
+    expect(scaledCapBase(48_959, FIVE_PERCENT)).toBe(51406.94921875);
+  });
+
+  it("leaves the base untouched when no multiplier was captured", () => {
+    expect(scaledCapBase(48_959, null)).toBe(48_959);
+    expect(scaledCapBase(48_959, undefined)).toBe(48_959);
+    expect(scaledCapBase(48_959, 0)).toBe(48_959);
   });
 });
 

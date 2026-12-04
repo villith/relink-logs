@@ -139,6 +139,26 @@ describe("the cap-up section", () => {
     expect(section(sections, "capup").substituted).toBe("152737 / 5399 - 1");
   });
 
+  it("scales the base by the captured 2.1.1 multiplier before dividing", () => {
+    const sections = explainCapHit(
+      input({
+        hit: { ...input().hit, damage_cap: 160374 },
+        capUp: { normal: 27.29, skill: null, sba: null, mult: Math.fround(0.05) },
+      })
+    );
+    expect(line(sections, "base", "cap-mult").value).toEqual({ kind: "percent", value: 5 });
+    expect(line(sections, "base", "scaled-base").value).toEqual({ kind: "float", value: 5668.9497 });
+    // On the bare 5399 this cap is K = 2970.44, off every grid point.
+    expect(line(sections, "capup", "grid-k").value).toEqual({ kind: "count", value: 2829 });
+    expect(line(sections, "capup", "grid-verdict").value).toEqual({ kind: "verdict", value: true });
+  });
+
+  it("adds no multiplier lines to a hit whose player has none", () => {
+    const keys = section(explainCapHit(input()), "base").lines.map((entry) => entry.key);
+    expect(keys).not.toContain("cap-mult");
+    expect(keys).not.toContain("scaled-base");
+  });
+
   it("shows the integer-percent grid check with the numbers it used", () => {
     const sections = explainCapHit(input());
     expect(line(sections, "capup", "grid-k").value).toEqual({ kind: "count", value: 2829 });
@@ -417,6 +437,14 @@ describe("the predicted cap section (remote hits)", () => {
     expect(predicted.inferred).toBe(true);
     expect(predicted.emphasis).toBe("total");
     expect(line(sections, "predicted", "record").value).toEqual({ kind: "percent", value: 16.18 });
+  });
+
+  it("predicts from the base scaled by the 2.1.1 multiplier", () => {
+    const sections = explainCapHit(
+      capless({ capUp: { normal: 0.1618, skill: 0.1826, sba: 0.1534, mult: Math.fround(0.05) } })
+    );
+    // trunc(f32(5399 x f32(1.05)) x 1.1618)
+    expect(line(sections, "predicted", "predicted").value).toEqual({ kind: "count", value: 6586 });
   });
 
   it("keeps the bare no-cap bail for a hit kind that never carries a cap", () => {

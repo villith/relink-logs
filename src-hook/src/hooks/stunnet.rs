@@ -90,9 +90,9 @@ const STUN_MAX_OFFSET: usize = 0xB94;
 /// wrong bucket array and made every online stun unattributable. Reading a
 /// plausible-looking pointer out of the wrong global fails silently, and a
 /// "does it land in BSS" sanity check cannot catch it — the whole region is BSS.
-const NET_ENTITY_MAP_BUCKETS_RVA: usize = 0x7bc62d8; // 2.0.5: 0x7bc5298
-const NET_ENTITY_MAP_SENTINEL_RVA: usize = 0x7bc62c8; // 2.0.5: 0x7bc5288
-const NET_ENTITY_MAP_MASK_RVA: usize = 0x7bc62f0; // 2.0.5: 0x7bc52b0
+const NET_ENTITY_MAP_BUCKETS_RVA: usize = 0x7cc5758; // 2.0.6: 0x7bc62d8
+const NET_ENTITY_MAP_SENTINEL_RVA: usize = 0x7cc5748; // 2.0.6: 0x7bc62c8
+const NET_ENTITY_MAP_MASK_RVA: usize = 0x7cc5770; // 2.0.6: 0x7bc62f0
 
 type NetworkStunFunc = unsafe extern "system" fn(*const usize, *const usize) -> usize;
 

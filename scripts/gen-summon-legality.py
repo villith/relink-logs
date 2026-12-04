@@ -17,22 +17,27 @@ declared column order does match the byte order here (unlike gem.tbl, whose
 v2.0.2 export is provably wrong — see gen-sigil-legality.py), but reading the
 bytes removes a step from the pipeline and a class of silent failure with it.
 The framing is self-checking: an 8-byte row count followed by fixed-width rows
-of u32 columns, and 6812/14528/884/1480 bytes divide exactly into 36/20/12/64,
-i.e. the 9/5/3/16 columns the schema declares.
+of u32 columns, and each file's size divides exactly into its row width.
 
-v2.0.2 layouts (u32 columns, 8-byte row-count header):
-  summon (189 rows, 36B)
+v2.1.1 layouts (u32 columns, 8-byte row-count header):
+  summon (202 rows, 40B)
     +0x00 chance main-trait lot     +0x04 guaranteed main-trait lot
     +0x08 chance equip-bonus lot    +0x0C guaranteed equip-bonus lot
     +0x10 summon id (EquippedSummon.summon_id; keys lang/<l>/summons.json)
-    +0x18 rarity   +0x1C sort order   +0x20 unknown flag
+    +0x14 display-name key (shared by every id of one summon)
+    +0x18 rarity   +0x1C sort order   +0x20, +0x24 unknown flags
     (0x887ae0b0 = the empty-key sentinel, shared with gem.tbl)
-  summon_lot (726 rows, 20B)
+  summon_lot (975 rows, 20B)
     +0x00 lot key   +0x04 candidate id   +0x08 curve id   +0x0C weight
-  summon_curve (73 rows, 12B)
+  summon_curve (110 rows, 12B)
     +0x00 curve key   +0x04 level   +0x08 weight
-  summon_base_param (23 rows, 64B) — only +0x28 (the bonus id) is read, as a
+  summon_base_param (33 rows, 64B) — only +0x28 (the bonus id) is read, as a
     cross-table check that every equip-bonus candidate is a real bonus.
+
+v2.1.1 appended a tenth column and 13 tier-3 summons: re-releases of existing
+names under new ids, rolling the old main-trait lots and one new bonus lot
+(379bf87a) over a third, stronger set of eleven bonus ids at levels 0-2. Owned
+summons kept their old ids. The counts in the prose below are v2.0.2's.
 
 THE JOIN
 --------
@@ -147,10 +152,10 @@ EMPTY_KEY = 0x887AE0B0
 # that no longer divides means the columns moved, and either way a table built
 # on the old layout would be confidently wrong.
 TABLES = {
-    "summon": (9, 189),
-    "summon_lot": (5, 726),
-    "summon_curve": (3, 73),
-    "summon_base_param": (16, 23),
+    "summon": (10, 202),
+    "summon_lot": (5, 975),
+    "summon_curve": (3, 110),
+    "summon_base_param": (16, 33),
 }
 
 # summon.tbl column indices.
@@ -161,7 +166,7 @@ BASE_PARAM_KEY = 10
 
 # summon.Rarity -> the in-game I/II/III tier, with the row count each must have.
 TIERS = {3: 1, 4: 2, 5: 3}
-EXPECTED_RARITY_COUNTS = {3: 46, 4: 78, 5: 65}
+EXPECTED_RARITY_COUNTS = {3: 46, 4: 78, 5: 78}
 
 # Rolled summons only, tier -> {level window: how many summons have it}. The
 # plain windows are the published 4-6 / 7-10 / 11-15; the extra entries are the
@@ -170,16 +175,16 @@ EXPECTED_RARITY_COUNTS = {3: 46, 4: 78, 5: 65}
 EXPECTED_MAIN_WINDOWS = {
     1: {(4, 5, 6): 38},
     2: {(7, 8, 9, 10): 61, (7, 8, 9, 10, 15): 2},
-    3: {(11, 12, 13, 14, 15): 51},
+    3: {(11, 12, 13, 14, 15): 64},
 }
 EXPECTED_BONUS_WINDOWS = {
     1: {(0, 1, 2): 38},
     2: {(3, 4, 5): 63},
-    3: {(5, 6, 7, 8, 9): 4, (6, 7, 8, 9): 47},
+    3: {(0, 1, 2): 13, (5, 6, 7, 8, 9): 4, (6, 7, 8, 9): 47},
 }
 
 # 152 summons roll both sides, 37 have both fixed, and none mixes the two.
-EXPECTED_ROLLED = 152
+EXPECTED_ROLLED = 165
 EXPECTED_FIXED = 37
 
 # Concrete anchors: (tier, rolled, main trait -> (weight, levels)).
@@ -267,19 +272,31 @@ def main() -> None:
     if any(weight <= 0 for rows in curves.values() for _, weight in rows):
         sys.exit("summon_curve has a non-positive level weight — the weight column moved")
 
-    # Every curve's weight sum equals the total lot weight of the candidates
-    # sharing it. This is what pins the candidate/level split (see WEIGHTS), and
-    # it is the check most likely to catch a column shift, since it ties three
-    # columns across two tables together.
-    for key, rows in lots.items():
+    # Only the lots summon.tbl binds are checked and emitted. 2.1.1 added 31
+    # lots nothing in the game's tables references; they repeat candidates and
+    # would fail every check below.
+    referenced = {lot for row in summons for lot in row[:4] if lot != EMPTY_KEY}
+    missing = referenced - lots.keys()
+    if missing:
+        sys.exit(f"summon.tbl references lots missing from summon_lot.tbl: {sorted(map(hex8, missing))}")
+
+    # A curve's weight sum equals the total lot weight of the candidates sharing
+    # it (the 2.0.x lots: a budget out of 10000 split by level), or is a plain
+    # 10000 under equal candidate weights (the 2.1.1 lot). Either way it ties
+    # three columns across two tables together, which is what catches a shift.
+    for key in sorted(referenced):
+        rows = lots[key]
         grouped: dict[int, int] = Counter()
         for _, curve_id, weight in rows:
             if curve_id not in curves:
                 sys.exit(f"lot {hex8(key)} references unknown curve {hex8(curve_id)}")
             grouped[curve_id] += weight
+        equal_weights = len({weight for _, _, weight in rows}) == 1
         for curve_id, lot_weight in grouped.items():
             curve_weight = sum(weight for _, weight in curves[curve_id])
-            if abs(curve_weight - lot_weight) > 2:
+            budgeted = abs(curve_weight - lot_weight) <= 2
+            normalized = equal_weights and curve_weight == 10000
+            if not (budgeted or normalized):
                 sys.exit(
                     f"lot {hex8(key)} curve {hex8(curve_id)}: candidates weigh {lot_weight} "
                     f"but the curve weighs {curve_weight} — the join no longer holds"

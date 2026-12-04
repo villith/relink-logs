@@ -47,10 +47,9 @@ mod imp {
     const PLAYER_DATA_TYPE_HASH: u32 = 0x887ae0b0;
 
     /// Direct-entry signature for the generic component-lookup dispatcher `FUN_14092f2d0`.
-    /// Verified unique via `sigscan ... addr` → target_rva=0x92f2d0. `cc cc '` anchors on the
-    /// int3 padding before the entry; the tail includes the distinctive body bytes so the
+    /// Verified unique via `sigscan ... addr` → target_rva=0x92f2d0. The tail includes the distinctive body bytes so the
     /// common `push rbp; ... sub rsp,0x3d8` prologue (12 matches alone) is disambiguated.
-    const DISPATCHER_SIG: &str = "cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec d8 03 00 00 48 8d ac 24 80 00 00 00 48 c7 85 50 03 00 00 fe ff ff ff 89 d6 49 89 ce 8b 91 28 31 00 00";
+    const DISPATCHER_SIG: &str = "' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec d8 03 00 00 48 8d ac 24 80 00 00 00 48 c7 85 50 03 00 00 fe ff ff ff 89 d6 49 89 ce 8b 91 ? ? ? ?";
 
     /// Only capture the first few matching backtraces — the caller RVA is stable, so more
     /// captures add nothing but log spam and per-call unwinding overhead.
