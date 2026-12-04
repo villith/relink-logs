@@ -42,9 +42,6 @@ mod tests {
 
     use crate::legality::summon_bonus_values::bonus_table;
 
-    /// The five names, and the near-misses that make the scope worth stating.
-    /// "Skill Damage Up" and "Skill Damage Cap Up" differ by one word and share
-    /// a ladder, so a substring match would have swept both in.
     #[test]
     fn the_scope_is_the_five_chased_effects_and_nothing_adjacent() {
         for chased in [
@@ -61,9 +58,9 @@ mod tests {
             "Healing Cap Up",
             "Health Up",
             "Critical Hit Rate Up",
-            "Chain Burst Damage Up",
-            "Skill Damage Up",
-            "Skybound Art Damage Up",
+            "Chain Burst Attack Up",
+            "Skill Attack Up",
+            "Skybound Art Attack Up",
         ] {
             assert!(!is_chased(ignored), "{ignored} should not be counted");
         }

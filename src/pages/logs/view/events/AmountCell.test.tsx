@@ -120,6 +120,32 @@ describe("AmountCell", () => {
     expect(card.querySelector('[data-cap-row="unaccounted"]')?.textContent).toContain("ui.logs.cap-easing-gap");
   });
 
+  // A 2.1.1 hit: the logged cap is on the grid of the SCALED base. Judged
+  // against the bare ladder base it reads as K≈2521.05, a formula violation.
+  it.skipIf(!SHOWS_CAP_CARD)("judges the grid against the base scaled by the cap multiplier", async () => {
+    const { gameLadderBase, ladderCurveFor, scaledCapBase } = await import("./capLadder");
+    const mult = Math.fround(0.05);
+    const base = gameLadderBase(ladderCurveFor("Pl1900", 0)!, 0.5);
+    renderCell({
+      amount: 1_500_000,
+      capHit: {
+        ...capHit,
+        damage_cap: Math.trunc((scaledCapBase(base, mult) * 2401) / 100),
+        attack_rate: 0.5,
+        class_flags: 0,
+      },
+      characterType: "Pl1900",
+      playerCapUp: { normal: 23.01, skill: 0, sba: 0, mult },
+      width: 78,
+    });
+    hover("1,500,000");
+    const card = screen.getByTestId("cap-card");
+    expect(card.querySelector('[data-cap-row="verdict"]')?.textContent).toContain("✓");
+    expect(card.querySelector('[data-cap-row="capmult"]')?.textContent).toContain("5%");
+    // The cap is truncated, so dividing it back out lands a hair under 2,301.
+    expect(card.querySelector('[data-cap-row="gamecapup"]')?.textContent).toContain("2,300.99%");
+  });
+
   // Selection is by the hit's OWN class. A Skybound Art must not be explained
   // with the Normal total, which is a different number entirely.
   it.skipIf(!SHOWS_CAP_CARD)("picks the cap-up matching the hit's attack class", () => {
@@ -286,6 +312,28 @@ describe("AmountCell", () => {
     expect(card.querySelector('[data-cap-row="cap"]')).toBeNull();
     expect(card.querySelector('[data-cap-row="verdict"]')).toBeNull();
     expect(card.querySelector('[data-cap-row="overcap"]')).toBeNull();
+  });
+
+  it.skipIf(!SHOWS_CAP_CARD)("scales the predicted base by the player's 2.1.1 cap multiplier", () => {
+    renderCell({ ...remoteProps, playerCapUp: { ...remoteProps.playerCapUp, mult: Math.fround(0.05) } });
+    hover("80,000");
+    const card = screen.getByTestId("cap-card");
+    // f32(5,399 × f32(1.05)) × 16.63
+    expect(card.querySelector('[data-cap-row="predicted"]')?.textContent).toContain("≈ 94,274");
+    expect(card.querySelector('[data-cap-row="basecap"]')?.textContent).toContain("5,399");
+    expect(card.querySelector('[data-cap-row="capmult"]')?.textContent).toContain("5%");
+  });
+
+  it.skipIf(!SHOWS_CAP_CARD)("keeps the player's cap multiplier off a summon-class hit", () => {
+    renderCell({
+      ...remoteProps,
+      playerCapUp: { ...remoteProps.playerCapUp, mult: Math.fround(0.05) },
+      capHit: { ...remoteHit, attack_rate: 98.883003234863281, class_flags: 0x81 },
+    });
+    hover("80,000");
+    const card = screen.getByTestId("cap-card");
+    expect(card.querySelector('[data-cap-row="predicted"]')?.textContent).toContain("≈ 1,186,595");
+    expect(card.querySelector('[data-cap-row="capmult"]')).toBeNull();
   });
 
   it.skipIf(!SHOWS_CAP_CARD)("credits active channel terms into the predicted figure", () => {

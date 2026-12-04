@@ -18,7 +18,7 @@ use crate::hooks::GetEntityHashID0x58;
 /// `*(summon) - MODULE_BASE` — a plain read and compare, never a vfunc call on
 /// a swept pointer. Goes stale on every game patch by design; a miss fails
 /// closed and warns once.
-/// v2.0.6 values, re-derived 2026-09-17. Each was recovered by walking MSVC RTTI
+/// v2.1.1 values, re-derived 2026-12-03. Each was recovered by walking MSVC RTTI
 /// forward from the class name, which survives recompiles: the `.?AV<Class>@@`
 /// string locates the TypeDescriptor, the Complete Object Locator carrying that
 /// TD's RVA *at subobject offset 0* is the primary one (these classes each have
@@ -26,34 +26,33 @@ use crate::hooks::GetEntityHashID0x58;
 /// offset-0 subobject's vtable is what `*(summon)` yields), and the qword
 /// pointing at that COL sits at vtable-8. Every entry was then round-tripped back
 /// through the same walk to confirm the RVA yields the class it came from, so
-/// these are read facts, not a section shift applied arithmetically (2.0.6 moved
-/// most entries +0x1000 but the two So1100 ones +0x1080 and the base +0x1340).
+/// these are read facts, not a section shift applied arithmetically.
 ///
-/// NOT in this list, deliberately: `So6300` (2.0.6 vtable 0x5C5AAA0) and `So1a01`
-/// (0x5E80230). The RTTI walk finds them alongside the others and they are NOT new
+/// NOT in this list, deliberately: `So6300` (2.1.1 vtable 0x5D1FFA0), `So1a01`
+/// (0x5F4A770) and `Soa000` (0x5F485B0, a class 2.1.1 added). The RTTI walk finds them alongside the others and they are NOT new
 /// 2.0.4 classes — they were already absent here. Whether they belong is a
 /// question of whether they store their summoner at +0xFE8, which has not been
 /// checked; adding them unverified would mis-attribute damage, so they stay out
 /// until someone decompiles them.
 const SUMMON_BASE_VTABLE_RVAS: &[usize] = &[
-    0x59C4770, // BehaviorSummonObjectBase (generic/data-driven body)
-    0x5C57530, // So0000  Lucilius
-    0x5C58750, // So4e00  Albacore
-    0x5C5B1C0, // So6400  Wheel of Fate
-    0x5C5C370, // So0200  Rolan
-    0x5C5D500, // So2001  Silverslime var.
-    0x5C5F780, // So4502  Lilith var.
-    0x5E73D60, // So4500  Lilith
-    0x5E769A0, // So4c00  Managarmr Nihilla
-    0x5E77B30, // So1d00  Quakadile
-    0x5E78C20, // So9200  Beelzebub
-    0x5E79DB0, // So0d00  Goblin Soldier
-    0x5E7AF40, // So4f00  Hope-Filled Skydwellers
-    0x5E7C0F0, // So5600  Mellose Clan
-    0x5E7D2A0, // So5700  Crew Alliance Rafale
-    0x5E7E450, // So5f01  Cat var.
-    0x617E110, // So1100  Goblin Warrior
-    0x617E4B0, // So1100Base (generic body)
+    0x5A87450, // BehaviorSummonObjectBase (generic/data-driven body)
+    0x5D1CE40, // So0000  Lucilius
+    0x5D1DC50, // So4e00  Albacore
+    0x5D206C0, // So6400  Wheel of Fate
+    0x5D21870, // So0200  Rolan
+    0x5D22A00, // So2001  Silverslime var.
+    0x5D24C80, // So4502  Lilith var.
+    0x5F3CD10, // So4500  Lilith
+    0x5F3F950, // So4c00  Managarmr Nihilla
+    0x5F40AE0, // So1d00  Quakadile
+    0x5F41BD0, // So9200  Beelzebub
+    0x5F42D60, // So0d00  Goblin Soldier
+    0x5F43EF0, // So4f00  Hope-Filled Skydwellers
+    0x5F450A0, // So5600  Mellose Clan
+    0x5F46250, // So5700  Crew Alliance Rafale
+    0x5F47400, // So5f01  Cat var.
+    0x6253030, // So1100  Goblin Warrior
+    0x62533D0, // So1100Base (generic body)
 ];
 
 /// One-shot latch so a patch that moves these vtables logs once per session
@@ -141,7 +140,7 @@ pub(crate) fn actor_type_id_via(instance: *const usize, type_fn: *const usize) -
 const ID_HUMAN_TYPE: u32 = 0x8056ABCD;
 /// Pl2000 (Id, dragon form) actor type hash.
 pub(crate) const ID_DRAGON_TYPE: u32 = 0xF5755C0E;
-const ID_DRAGON_PARENT_ENTITY_OFFSET: usize = 0x1CA98;
+const ID_DRAGON_PARENT_ENTITY_OFFSET: usize = 0x1CE58; // 2.0.6: 0x1CA98
 
 // Returns the specified instance of the parent entity.
 // ptr+offset: Entity, then +0x70: m_pSpecifiedInstance (Pl0700, Pl1200, ...).
@@ -336,7 +335,7 @@ fn resolve_source_parent_ptr(source_type_id: u32, source: *const usize) -> Optio
             gated_parent_offset(source, SUMMON_OWNER_IDX_OFFSET, SUMMON_OWNER_PTR_OFFSET)?
         }
         // Pl8000 (controllable-summon spawner) -> summoner; same handle idiom.
-        0x3B5133C4 => gated_parent_offset(source, 0x23E0, 0x23E8)?,
+        0x3B5133C4 => gated_parent_offset(source, 0x2440, 0x2448)?, // 2.0.6: 0x23E0/0x23E8
         _ => return None,
     };
 

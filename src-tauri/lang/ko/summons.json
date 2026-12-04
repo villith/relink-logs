@@ -99,6 +99,10 @@
     "key": "TXT_SMN_So3a00_2",
     "text": "화룡 브라자레크 II"
   },
+  "211833b7": {
+    "key": "TXT_SMN_So2100_3",
+    "text": "골드 슬라임 III"
+  },
   "239f769f": {
     "key": "TXT_SMN_So3700_3",
     "text": "베헤모스 III"
@@ -115,9 +119,17 @@
     "key": "TXT_SMN_So3b00_2",
     "text": "빙룡 윌리누스 II"
   },
+  "28685874": {
+    "key": "TXT_SMN_So0200",
+    "text": "롤란"
+  },
   "299c1a08": {
     "key": "TXT_SMN_So5000_1",
     "text": "간절한 하늘의 민족"
+  },
+  "2cac4e75": {
+    "key": "TXT_SMN_So5900",
+    "text": "레퍼리"
   },
   "2e3ce3d9": {
     "key": "TXT_SMN_So2900_2",
@@ -186,6 +198,10 @@
   "3dd9ecee": {
     "key": "TXT_SMN_So2600_1",
     "text": "플레임 시드"
+  },
+  "3f572a17": {
+    "key": "TXT_SMN_So4600_3",
+    "text": "세스라카 III"
   },
   "3fd89c3a": {
     "key": "TXT_SMN_So4600_2",
@@ -283,6 +299,10 @@
     "key": "TXT_SMN_So1200_2",
     "text": "거친 무사 II"
   },
+  "5586721f": {
+    "key": "TXT_SMN_So0000",
+    "text": "루시퍼"
+  },
   "576310df": {
     "key": "TXT_SMN_So5000_3",
     "text": "간절한 하늘의 민족 III"
@@ -347,6 +367,10 @@
     "key": "TXT_SMN_So3800_3",
     "text": "엔누기 III"
   },
+  "6aa2d611": {
+    "key": "TXT_SMN_So6400_3",
+    "text": "신탁의 회륜 III"
+  },
   "6b514309": {
     "key": "TXT_SMN_So2400_2",
     "text": "아리만 II"
@@ -379,6 +403,10 @@
     "key": "TXT_SMN_So4900_1",
     "text": "후라칸"
   },
+  "7a3e67c2": {
+    "key": "TXT_SMN_So3e00_3",
+    "text": "백룡 라디스 III"
+  },
   "7a46e50e": {
     "key": "TXT_SMN_So1d00_2",
     "text": "스톤다일 II"
@@ -386,6 +414,10 @@
   "7a7615d3": {
     "key": "TXT_SMN_So4300_2",
     "text": "코브라 II"
+  },
+  "7a9deb3d": {
+    "key": "TXT_SMN_So3900_3",
+    "text": "에인션트 드래곤 III"
   },
   "7e154422": {
     "key": "TXT_SMN_So5100_3",
@@ -531,6 +563,10 @@
     "key": "TXT_SMN_So9200",
     "text": "벨제붑"
   },
+  "a9dd5819": {
+    "key": "TXT_SMN_So9200",
+    "text": "벨제붑"
+  },
   "aa2bbdbf": {
     "key": "TXT_SMN_So1c00_2",
     "text": "엘더 와이번 II"
@@ -591,6 +627,10 @@
     "key": "TXT_SMN_So3600_2",
     "text": "블랙 랩터 II"
   },
+  "c2dca1ef": {
+    "key": "TXT_SMN_So6300_3",
+    "text": "리틀 스니퍼 III"
+  },
   "c2f91a7f": {
     "key": "TXT_SMN_So1100_3",
     "text": "고블린 워리어 III"
@@ -627,6 +667,10 @@
     "key": "TXT_SMN_So4b00_2",
     "text": "마나가름 II"
   },
+  "d62e130b": {
+    "key": "TXT_SMN_So5f00",
+    "text": "고양이"
+  },
   "d6387caa": {
     "key": "TXT_SMN_So0e00_2",
     "text": "고블린 글래디에이터 II"
@@ -646,6 +690,10 @@
   "dbd2f84e": {
     "key": "TXT_SMN_So4b00_3",
     "text": "마나가름 III"
+  },
+  "dce27d2a": {
+    "key": "TXT_SMN_So4500",
+    "text": "릴리스"
   },
   "ddb21c31": {
     "key": "TXT_SMN_So5100_1",
@@ -698,6 +746,10 @@
   "ef973d88": {
     "key": "TXT_SMN_So5200_1",
     "text": "백랑병단"
+  },
+  "f052977f": {
+    "key": "TXT_SMN_So3f00_3",
+    "text": "흑룡 이빌 III"
   },
   "f1c229f7": {
     "key": "TXT_SMN_So3a00_2",

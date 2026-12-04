@@ -53,7 +53,10 @@ pub const EMPTY_ID: u32 = game_reader::EMPTY_KEY;
 /// [`is_reported`]). Purely a WITHDRAWAL — every other rule says exactly what it
 /// said at 8 — and the sweep is the only thing that can take the stored ones
 /// back out of the database.
-pub const RULES_VERSION: u32 = 9;
+/// 10: game v2.1.1 added 13 summon ids and a third, stronger set of eleven
+/// bonus ids. Summons the rules could not see are now judged, and the name
+/// unions and magnitude ceilings of the thirteen affected names widened.
+pub const RULES_VERSION: u32 = 10;
 
 /// Encounters recorded before this are never audited: epoch millis for
 /// 2026-07-09T00:00:00Z, inclusive (a log stamped exactly this is judged).
@@ -159,8 +162,8 @@ pub enum Rule {
     /// outcome the chances table prices at zero.
     SummonTrait,
     /// An equip bonus no summon sharing this one's display name can grant.
-    /// Eleven of the 22 bonus ids belong to four boss summons alone, so one of
-    /// those on any other summon is off-table however ordinary it displays.
+    /// Eleven bonus ids belong to four boss summons alone, so one of those on
+    /// any other summon is off-table however ordinary it displays.
     SummonBonusSource,
     /// An equip bonus DISPLAYING a magnitude higher than any bonus of that
     /// effect in the summon's own lots can reach.
@@ -1139,12 +1142,12 @@ mod tests {
         assert_eq!(
             (RULES_VERSION, snapshot.join("\n").as_str()),
             (
-                9,
+                10,
                 "WrightstoneTrait Wrightstone TraitId(1280871463) -> None odds=None\n\
                  SigilTraitLevel Sigil(0) Level(30) -> Level(15) odds=None\n\
                  OvermasteryValue Overmastery(3) Amount(0.7) -> Amount(2.0) odds=None\n\
                  SummonBonusSource Summon(1) SummonBonusId(782879360) -> \
-                 SummonIds([261648089, 789923164, 1851353340, 2237464972]) \
+                 SummonIds([261648089, 789923164, 1434874399, 2237464972]) \
                  odds=None\n\
                  SummonBonusMagnitude Summon(1) Amount(75.0) -> Amount(50.0) odds=None\n\
                  OvermasteryAllMaxed Overmasteries Count(3) -> None \

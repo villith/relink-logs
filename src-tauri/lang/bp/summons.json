@@ -1,15 +1,15 @@
 {
   "0033943a": {
     "key": "TXT_SMN_So3f00_3",
-    "text": "Serpe Negra  Evyl III"
+    "text": "Serpe Negra Evyl III"
   },
   "01b80951": {
     "key": "TXT_SMN_So4000",
-    "text": "Espreitador nas  Trevas"
+    "text": "Espreitador nas Trevas"
   },
   "03c8bf90": {
     "key": "TXT_SMN_So6400_2",
-    "text": "Roda do  Destino II"
+    "text": "Roda do Destino II"
   },
   "03c95420": {
     "key": "TXT_SMN_So1e00_2",
@@ -49,7 +49,7 @@
   },
   "109e2271": {
     "key": "TXT_SMN_So5700_3",
-    "text": "Aliança de Trip.  Rafale III"
+    "text": "Aliança de Trip. Rafale III"
   },
   "15ec425e": {
     "key": "TXT_SMN_So4200_2",
@@ -97,7 +97,11 @@
   },
   "1e6543a3": {
     "key": "TXT_SMN_So3a00_2",
-    "text": "Serpe de Fogo  Vrazarek II"
+    "text": "Serpe de Fogo Vrazarek II"
+  },
+  "211833b7": {
+    "key": "TXT_SMN_So2100_3",
+    "text": "Slime Dourado III"
   },
   "239f769f": {
     "key": "TXT_SMN_So3700_3",
@@ -109,15 +113,23 @@
   },
   "2517c481": {
     "key": "TXT_SMN_So3f00_2",
-    "text": "Serpe Negra  Evyl II"
+    "text": "Serpe Negra Evyl II"
   },
   "26e7ccb1": {
     "key": "TXT_SMN_So3b00_2",
-    "text": "Serpe de Gelo  Wilinus II"
+    "text": "Serpe de Gelo Wilinus II"
+  },
+  "28685874": {
+    "key": "TXT_SMN_So0200",
+    "text": "Rolan"
   },
   "299c1a08": {
     "key": "TXT_SMN_So5000_1",
     "text": "Verdadeiros Adeptos I"
+  },
+  "2cac4e75": {
+    "key": "TXT_SMN_So5900",
+    "text": "Árbitro"
   },
   "2e3ce3d9": {
     "key": "TXT_SMN_So2900_2",
@@ -173,11 +185,11 @@
   },
   "3bad1134": {
     "key": "TXT_SMN_So3c00_3",
-    "text": "Serpe de Terra  Corvell III"
+    "text": "Serpe de Terra Corvell III"
   },
   "3c381dcd": {
     "key": "TXT_SMN_So0e00_1",
-    "text": "Gladiador Goblin"
+    "text": "Gladiador Goblin I"
   },
   "3c4f2b7d": {
     "key": "TXT_SMN_So4f00_1",
@@ -187,13 +199,17 @@
     "key": "TXT_SMN_So2600_1",
     "text": "Espiral de Chama I"
   },
+  "3f572a17": {
+    "key": "TXT_SMN_So4600_3",
+    "text": "Pyet-A III"
+  },
   "3fd89c3a": {
     "key": "TXT_SMN_So4600_2",
     "text": "Pyet-A II"
   },
   "42465367": {
     "key": "TXT_SMN_So5500_2",
-    "text": "Irmandade Véu  da Espada II"
+    "text": "Irmandade Véu da Espada II"
   },
   "439cdb88": {
     "key": "TXT_SMN_So2100_3",
@@ -205,11 +221,11 @@
   },
   "47e2ae71": {
     "key": "TXT_SMN_So6400_3",
-    "text": "Roda do  Destino III"
+    "text": "Roda do Destino III"
   },
   "48732d1f": {
     "key": "TXT_SMN_So6400_3",
-    "text": "Roda do  Destino III"
+    "text": "Roda do Destino III"
   },
   "4a65c97d": {
     "key": "TXT_SMN_So2600_2",
@@ -229,7 +245,7 @@
   },
   "4d84581f": {
     "key": "TXT_SMN_So1000_1",
-    "text": "Açougueiro  Concha Escarlate I"
+    "text": "Açougueiro Concha Escarlate I"
   },
   "4ea296fc": {
     "key": "TXT_SMN_So2000_3",
@@ -241,19 +257,19 @@
   },
   "4fd78af8": {
     "key": "TXT_SMN_So3c00_2",
-    "text": "Serpe de Terra  Corvell II"
+    "text": "Serpe de Terra Corvell II"
   },
   "513d05cc": {
     "key": "TXT_SMN_So5700_2",
-    "text": "Aliança de Trip.  Rafale II"
+    "text": "Aliança de Trip. Rafale II"
   },
   "514cf53b": {
     "key": "TXT_SMN_So5200_2",
-    "text": "Unidade dos Lobos  Prateados II"
+    "text": "Unidade dos Lobos Prateados II"
   },
   "524d1660": {
     "key": "TXT_SMN_So1200_3",
-    "text": "Porteiro Juba  de Tempestade III"
+    "text": "Porteiro Juba de Tempestade III"
   },
   "52b14b66": {
     "key": "TXT_SMN_So4900_3",
@@ -281,7 +297,11 @@
   },
   "55815e99": {
     "key": "TXT_SMN_So1200_2",
-    "text": "Porteiro Juba  de Tempestade II"
+    "text": "Porteiro Juba de Tempestade II"
+  },
+  "5586721f": {
+    "key": "TXT_SMN_So0000",
+    "text": "Lucilius"
   },
   "576310df": {
     "key": "TXT_SMN_So5000_3",
@@ -289,7 +309,7 @@
   },
   "58aa9cad": {
     "key": "TXT_SMN_So5500_1",
-    "text": "Irmandade Véu  da Espada I"
+    "text": "Irmandade Véu da Espada I"
   },
   "59f8666f": {
     "key": "TXT_SMN_So2900_1",
@@ -301,7 +321,7 @@
   },
   "5ca9330a": {
     "key": "TXT_SMN_So5200_3",
-    "text": "Unidade dos Lobos  Prateados III"
+    "text": "Unidade dos Lobos Prateados III"
   },
   "5e29e993": {
     "key": "TXT_SMN_So4b00_1",
@@ -313,7 +333,7 @@
   },
   "60a6d3a5": {
     "key": "TXT_SMN_So3b00_2",
-    "text": "Serpe de Gelo  Wilinus II"
+    "text": "Serpe de Gelo Wilinus II"
   },
   "61c79814": {
     "key": "TXT_SMN_So0d00_2",
@@ -337,7 +357,7 @@
   },
   "666947c2": {
     "key": "TXT_SMN_So3e00_2",
-    "text": "Serpe Branca  Radis II"
+    "text": "Serpe Branca Radis II"
   },
   "67a73702": {
     "key": "TXT_SMN_So4f00_2",
@@ -347,13 +367,17 @@
     "key": "TXT_SMN_So3800_3",
     "text": "Ennugi III"
   },
+  "6aa2d611": {
+    "key": "TXT_SMN_So6400_3",
+    "text": "Roda do Destino III"
+  },
   "6b514309": {
     "key": "TXT_SMN_So2400_2",
     "text": "Ahriman II"
   },
   "6d6cb496": {
     "key": "TXT_SMN_So4000",
-    "text": "Espreitador nas  Trevas"
+    "text": "Espreitador nas Trevas"
   },
   "6e5968fc": {
     "key": "TXT_SMN_So0000",
@@ -369,7 +393,7 @@
   },
   "730395dc": {
     "key": "TXT_SMN_So5500_3",
-    "text": "Irmandade Véu  da Espada III"
+    "text": "Irmandade Véu da Espada III"
   },
   "735dd55b": {
     "key": "TXT_SMN_So1a00_2",
@@ -379,6 +403,10 @@
     "key": "TXT_SMN_So4900_1",
     "text": "Furycane I"
   },
+  "7a3e67c2": {
+    "key": "TXT_SMN_So3e00_3",
+    "text": "Serpe Branca Radis III"
+  },
   "7a46e50e": {
     "key": "TXT_SMN_So1d00_2",
     "text": "Tremordilo II"
@@ -387,13 +415,17 @@
     "key": "TXT_SMN_So4300_2",
     "text": "Cobra II"
   },
+  "7a9deb3d": {
+    "key": "TXT_SMN_So3900_3",
+    "text": "Dragão Ancião III"
+  },
   "7e154422": {
     "key": "TXT_SMN_So5100_3",
-    "text": "Unidade de Defesa  de Folca III"
+    "text": "Unidade de Defesa de Folca III"
   },
   "7e853e16": {
     "key": "TXT_SMN_So6400_1",
-    "text": "Roda do  Destino I"
+    "text": "Roda do Destino I"
   },
   "7e8a659a": {
     "key": "TXT_SMN_So2300_2",
@@ -401,7 +433,7 @@
   },
   "7f8364e5": {
     "key": "TXT_SMN_So3f00_1",
-    "text": "Serpe Negra  Evyl I"
+    "text": "Serpe Negra Evyl I"
   },
   "81ecec7f": {
     "key": "TXT_SMN_So0200",
@@ -425,7 +457,7 @@
   },
   "897ffaf0": {
     "key": "TXT_SMN_So1000_2",
-    "text": "Açougueiro  Concha Escarlate II"
+    "text": "Açougueiro Concha Escarlate II"
   },
   "8b489804": {
     "key": "TXT_SMN_So4300_1",
@@ -433,7 +465,7 @@
   },
   "8c607d26": {
     "key": "TXT_SMN_So5200_1",
-    "text": "Unidade dos Lobos  Prateados I"
+    "text": "Unidade dos Lobos Prateados I"
   },
   "8cf23b58": {
     "key": "TXT_SMN_So3300_3",
@@ -445,7 +477,7 @@
   },
   "8db272e5": {
     "key": "TXT_SMN_So3f00_3",
-    "text": "Serpe Negra  Evyl III"
+    "text": "Serpe Negra Evyl III"
   },
   "8e02e207": {
     "key": "TXT_SMN_So1600_2",
@@ -469,11 +501,11 @@
   },
   "9384a5d3": {
     "key": "TXT_SMN_So3e00_3",
-    "text": "Serpe Branca  Radis III"
+    "text": "Serpe Branca Radis III"
   },
   "97e451a4": {
     "key": "TXT_SMN_So3c00_2",
-    "text": "Serpe de Terra  Corvell II"
+    "text": "Serpe de Terra Corvell II"
   },
   "99a68616": {
     "key": "TXT_SMN_So0f00_1",
@@ -485,7 +517,7 @@
   },
   "9a6d89dc": {
     "key": "TXT_SMN_So5100_3",
-    "text": "Unidade de Defesa  de Folca III"
+    "text": "Unidade de Defesa de Folca III"
   },
   "9bc09751": {
     "key": "TXT_SMN_So1b00_2",
@@ -497,15 +529,15 @@
   },
   "9f0ecf8b": {
     "key": "TXT_SMN_So3a00_3",
-    "text": "Serpe de Fogo  Vrazarek III"
+    "text": "Serpe de Fogo Vrazarek III"
   },
   "a062ec06": {
     "key": "TXT_SMN_So1300",
-    "text": "Rakshasa  Vermelho-Sangue"
+    "text": "Rakshasa Vermelho-Sangue"
   },
   "a0c96959": {
     "key": "TXT_SMN_So5700_1",
-    "text": "Aliança de Trip.  Rafale I"
+    "text": "Aliança de Trip. Rafale I"
   },
   "a34bdecb": {
     "key": "TXT_SMN_So4600_3",
@@ -531,6 +563,10 @@
     "key": "TXT_SMN_So9200",
     "text": "Beelzebub"
   },
+  "a9dd5819": {
+    "key": "TXT_SMN_So9200",
+    "text": "Beelzebub"
+  },
   "aa2bbdbf": {
     "key": "TXT_SMN_So1c00_2",
     "text": "Serpe Ancião II"
@@ -541,7 +577,7 @@
   },
   "ad15d880": {
     "key": "TXT_SMN_So4800",
-    "text": "Nihilla de  Vulkan Bolla"
+    "text": "Nihilla de Vulkan Bolla"
   },
   "ae52556d": {
     "key": "TXT_SMN_So3200_2",
@@ -573,7 +609,7 @@
   },
   "b960d2bb": {
     "key": "TXT_SMN_So3b00_3",
-    "text": "Serpe de Gelo  Wilinus III"
+    "text": "Serpe de Gelo Wilinus III"
   },
   "b96cb87d": {
     "key": "TXT_SMN_So2300_1",
@@ -590,6 +626,10 @@
   "c1ccbc3c": {
     "key": "TXT_SMN_So3600_2",
     "text": "Raptor Obsidiano II"
+  },
+  "c2dca1ef": {
+    "key": "TXT_SMN_So6300_3",
+    "text": "Pinça-miúda III"
   },
   "c2f91a7f": {
     "key": "TXT_SMN_So1100_3",
@@ -627,6 +667,10 @@
     "key": "TXT_SMN_So4b00_2",
     "text": "Managarmr II"
   },
+  "d62e130b": {
+    "key": "TXT_SMN_So5f00",
+    "text": "Gato"
+  },
   "d6387caa": {
     "key": "TXT_SMN_So0e00_2",
     "text": "Gladiador Goblin II"
@@ -637,7 +681,7 @@
   },
   "d7555b1f": {
     "key": "TXT_SMN_So6400_2",
-    "text": "Roda do  Destino II"
+    "text": "Roda do Destino II"
   },
   "da0b6092": {
     "key": "TXT_SMN_So5600_1",
@@ -647,9 +691,13 @@
     "key": "TXT_SMN_So4b00_3",
     "text": "Managarmr III"
   },
+  "dce27d2a": {
+    "key": "TXT_SMN_So4500",
+    "text": "Lilith"
+  },
   "ddb21c31": {
     "key": "TXT_SMN_So5100_1",
-    "text": "Unidade de Defesa  de Folca I"
+    "text": "Unidade de Defesa de Folca I"
   },
   "dfab70b7": {
     "key": "TXT_SMN_So4500",
@@ -657,7 +705,7 @@
   },
   "e24b4807": {
     "key": "TXT_SMN_So6400_2",
-    "text": "Roda do  Destino II"
+    "text": "Roda do Destino II"
   },
   "e492e6bf": {
     "key": "TXT_SMN_So4600_3",
@@ -697,15 +745,19 @@
   },
   "ef973d88": {
     "key": "TXT_SMN_So5200_1",
-    "text": "Unidade dos Lobos  Prateados I"
+    "text": "Unidade dos Lobos Prateados I"
+  },
+  "f052977f": {
+    "key": "TXT_SMN_So3f00_3",
+    "text": "Serpe Negra Evyl III"
   },
   "f1c229f7": {
     "key": "TXT_SMN_So3a00_2",
-    "text": "Serpe de Fogo  Vrazarek II"
+    "text": "Serpe de Fogo Vrazarek II"
   },
   "f1fc31c4": {
     "key": "TXT_SMN_So5100_2",
-    "text": "Unidade de Defesa  de Folca II"
+    "text": "Unidade de Defesa de Folca II"
   },
   "f28d0e35": {
     "key": "TXT_SMN_So6300_3",
@@ -713,7 +765,7 @@
   },
   "f2be819e": {
     "key": "TXT_SMN_So3a00_3",
-    "text": "Serpe de Fogo  Vrazarek III"
+    "text": "Serpe de Fogo Vrazarek III"
   },
   "f32aa7a7": {
     "key": "TXT_SMN_So5300_2",
@@ -745,7 +797,7 @@
   },
   "fc8a2ecb": {
     "key": "TXT_SMN_So3d00_3",
-    "text": "Serpe de Vento  Elusious III"
+    "text": "Serpe de Vento Elusious III"
   },
   "fd5fb92b": {
     "key": "TXT_SMN_So1100_2",
@@ -753,6 +805,6 @@
   },
   "ff513849": {
     "key": "TXT_SMN_So3d00_2",
-    "text": "Serpe de Vento  Elusious II"
+    "text": "Serpe de Vento Elusious II"
   }
 }

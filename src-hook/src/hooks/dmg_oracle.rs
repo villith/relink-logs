@@ -57,7 +57,7 @@ const FULL_DAMAGE_SIG: &str = "cc cc cc cc ' 41 57 41 56 56 57 53 48 81 ec 10 01
 type DamageHeadFunc = unsafe extern "system" fn(*const usize, *const usize, *const usize) -> f32;
 
 static_detour! {
-    /// 3 args (slice = attacker+0x22F0, DamageInstance, ctx) → f32.
+    /// 3 args (slice = attacker+0x2350, DamageInstance, ctx) → f32.
     static AttackChain: unsafe extern "system" fn(
         *const usize, *const usize, *const usize) -> f32;
     /// Same signature; calls AttackChain internally, so that detour fires
@@ -93,8 +93,8 @@ const INSTANCE_GATE_BYTES_LEN: usize = 11;
 /// product — both check it before anything else).
 const SLICE_STATUS_HOLDER: usize = 0x10;
 /// The holder's `this`-only player-record getter — the same virtual the
-/// builder itself calls (`vfn+0x9f0`; see cap_oracle's overmastery read).
-const HOLDER_PLAYER_RECORD_SLOT: usize = 0x9f0;
+/// builder itself calls (`vfn+0xa10`; see cap_oracle's overmastery read).
+const HOLDER_PLAYER_RECORD_SLOT: usize = 0xa10; // 2.0.6: 0x9f0
 
 /// Player-record fields the damage head reads (formula-tree doc).
 const RECORD_ATTACK: usize = 0x8;
@@ -107,7 +107,7 @@ const RECORD_CRIT_DMG: usize = 0x5974;
 const RECORD_ONLINE_DMG: usize = 0x5978;
 
 /// The slice's first qword is a table of function pointers (the builder reads
-/// `*(attacker+0x22F0) + 0x70` and calls it with `&slice` as `this`). These
+/// `*(attacker+0x2350) + 0x70` and calls it with `&slice` as `this`). These
 /// are the per-class virtuals still unresolved statically; logging the table
 /// RVA plus each slot target once per distinct table is what closes them
 /// (SymbolAt/Decompile afterwards). Slot 0x70 is the cap arc's `fVar30`

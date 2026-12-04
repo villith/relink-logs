@@ -71,6 +71,7 @@ pub fn identity_event(slot: u8, character_type: u32, name: &str) -> PlayerIdenti
         limit_bonus_cap_normal: None,
         limit_bonus_cap_skill: None,
         limit_bonus_cap_sba: None,
+        cap_up_mult: None,
     }
 }
 

@@ -79,7 +79,7 @@ const ON_HANDLE_SBA_UPDATE_SIG: &str = "48 89 f1 c5 f8 28 ce 41 89 d8 e8 $ { ' }
 // through the first `vmovaps [rbp+0x3c0],xmm15` (the xmm15 spill is what
 // disambiguates it from the one same-prologue sibling at 0x89600).
 // sigscan 2026-08-04: exactly 1 match, cursor_rva=0x9b41b0.
-const ON_SBA_GRANT_SIG: &str = "cc cc cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec 58 04 00 00 48 8d ac 24 80 00 00 00 c5 78 29 bd c0 03 00 00";
+const ON_SBA_GRANT_SIG: &str = "cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec 58 04 00 00 48 8d ac 24 80 00 00 00 c5 78 29 bd c0 03 00 00";
 
 // PRODUCTION: direct-entry signature for the register-hit gate (v2.0.3 entry
 // rva 0x9adaa0), the function that sits directly above the gauge chain — its
@@ -224,15 +224,15 @@ impl OnSBARegisterHitHook {
 /// rva 0x6cbb30). The resolver's shape is unchanged — it still validates against
 /// the entity table's +0x48 id / +0x20 entity arrays, takes the specified actor
 /// at +0x70, and looks the component up in the +0xC0 map.
-const SBA_SLOT_HANDLES_RVA: usize = 0x7035ca0; // 2.0.5: 0x7034c60
+const SBA_SLOT_HANDLES_RVA: usize = 0x712f900; // 2.0.6: 0x7035ca0
 const SBA_SLOT_HANDLE_STRIDE: usize = 0x18;
 /// Gauge float inside the SBA component; its max sits 4 bytes after it. 2.0.6
 /// moved both by +4: the gauge-update entry's caller now reads `[rsi+0x80]` /
 /// `[rsi+0x84]`, and the party-wide ratio readers (2.0.5 fns 0x259a7c0 /
 /// 0x2606db0, `vmovss [rax+0x7c]; vdivss [rax+0x80]`) read `+0x80` / `+0x84`.
 const SBA_GAUGE_OFFSET: usize = 0x80; // 2.0.5: 0x7C
-const ENTITY_TABLE_RVA: usize = 0x7020988; // 2.0.5: 0x701f948
-const SBA_COMPONENT_TYPE_RVA: usize = 0x7ab35f0; // 2.0.5: 0x7ab25b0
+const ENTITY_TABLE_RVA: usize = 0x711a548; // 2.0.6: 0x7020988
+const SBA_COMPONENT_TYPE_RVA: usize = 0x7bb1d80; // 2.0.6: 0x7ab35f0
 /// Session-mode global: `DAT_147c54810` is a pointer; the game's own online checks
 /// read `*(int*)(ptr + 4) == 3` (seen in FUN_143029580 and the result-screen router
 /// decompiles). Logged per poll to mark the online→offline transition an AFK
@@ -240,7 +240,7 @@ const SBA_COMPONENT_TYPE_RVA: usize = 0x7ab35f0; // 2.0.5: 0x7ab25b0
 /// still read `online=1` during the offline tail), so this global is the candidate
 /// production signal for "currently an online lobby".
 #[cfg(feature = "hookdiag")]
-const SESSION_MODE_PTR_RVA: usize = 0x7c53d10; // 2.0.5: 0x7c52cd0
+const SESSION_MODE_PTR_RVA: usize = 0x7d596b0; // 2.0.6: 0x7c53d10
 const ON_ATTEMPT_SBA_SIG: &str = "e8 $ { ' } 48 8d 8e ? ? ff ff c7 44 24 38 00 00 80 3f";
 const ON_CHECK_SBA_COLLISION_SIG: &str = "e8 $ { ' } 84 c0 0f 85 f0 00 00 ? 8b 8e ? ? ff ff";
 const ON_CONTINUE_SBA_CHAIN_SIG: &str = "e8 $ { ' } 48 8b 53 ? 48 8d 82 ? ? ? ?";
@@ -626,17 +626,18 @@ const ON_VTABLE_GRANT_191BE40_SIG: &str = "c3 cc cc cc cc cc cc ' 56 57 48 83 ec
 /// (`mov rbx,rdx / mov rdi,rcx`) — arity 2.
 type OnVtableGrant33bbc20Func = unsafe extern "system" fn(*const usize, *const usize) -> usize;
 
-/// Padding + prologue through the `mov r14d,[rcx+0x171d8]` field read.
+/// Padding + prologue through the `lea rsi,[rcx-..]` / `mov r14d,[rcx+..]` pair,
+/// both displacements wildcarded (2.1.1 moved them).
 /// sigscan 2026-08-04: exactly 1 match, cursor=0x33bbc20.
-const ON_VTABLE_GRANT_33BBC20_SIG: &str = "c3 cc cc cc cc cc ' 41 56 56 57 53 48 83 ec 68 c5 f8 29 74 24 50 48 89 d3 48 89 cf 48 8d b1 a0 be ff ff 44 8b b1 d8 71 01 00";
+const ON_VTABLE_GRANT_33BBC20_SIG: &str = "c3 cc cc cc cc cc ' 41 56 56 57 53 48 83 ec 68 c5 f8 29 74 24 50 48 89 d3 48 89 cf 48 8d b1 ? ? ? ? 44 8b b1 ? ? ? ?";
 
 /// Unnamed % grant (v2.0.3 entry 0x33bc050). Prologue reads rcx only
 /// (`mov rsi,rcx`, then rcx fields) — arity 1.
 type OnVtableGrant33bc050Func = unsafe extern "system" fn(*const usize) -> usize;
 
-/// Padding + prologue through the `[rsi+0xc228]` lea. sigscan 2026-08-04:
+/// Padding + prologue through the second field lea, displacements wildcarded. sigscan 2026-08-04:
 /// exactly 1 match, cursor=0x33bc050.
-const ON_VTABLE_GRANT_33BC050_SIG: &str = "cc ' 56 48 83 ec 60 c5 f8 29 74 24 50 48 89 ce 48 8b 89 20 c2 00 00 48 85 c9 0f 84 ec 00 00 00 48 8d 86 28 c2 00 00";
+const ON_VTABLE_GRANT_33BC050_SIG: &str = "cc ' 56 48 83 ec 60 c5 f8 29 74 24 50 48 89 ce 48 8b 89 ? ? ? ? 48 85 c9 0f 84 ec 00 00 00 48 8d 86 ? ? ? ?";
 
 static_detour! {
     static OnJustGuardGrant: unsafe extern "system" fn(*const usize, *const usize) -> usize;
@@ -1433,7 +1434,7 @@ impl OnSBAGrantHook {
     fn run(actor: *const usize, damage_instance: *const usize, mode: u32) -> usize {
         #[cfg(feature = "hookdiag")]
         let before =
-            crate::hooks::diag::read_f32_guarded(actor as usize + 0x23B0, SBA_GAUGE_OFFSET);
+            crate::hooks::diag::read_f32_guarded(actor as usize + 0x2410, SBA_GAUGE_OFFSET);
 
         // Defer to an enclosing named cause, the same precedence rule as the
         // percent API: this is the shared taken-side grant, so an outer frame
@@ -1449,7 +1450,7 @@ impl OnSBAGrantHook {
             use crate::hooks::diag::{read_f32_guarded, read_u32_guarded};
             use std::sync::atomic::{AtomicU32, Ordering as AtomicOrdering};
 
-            let after = read_f32_guarded(actor as usize + 0x23B0, SBA_GAUGE_OFFSET);
+            let after = read_f32_guarded(actor as usize + 0x2410, SBA_GAUGE_OFFSET);
             static N: AtomicU32 = AtomicU32::new(0);
             let n = N.fetch_add(1, AtomicOrdering::Relaxed) + 1;
             if n <= 32 || n % 16 == 0 {

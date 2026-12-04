@@ -15,13 +15,16 @@ Two tools, two jobs:
 
 Core rule: **a signature is only trustworthy when `sigscan` reports exactly 1 match. A hook target is only safe when Ghidra confirms it's a function ENTRY with the right argument count.**
 
-## Patch-day order (what 2.0.5 and 2.0.6 actually needed)
+## Patch-day order (what 2.0.5, 2.0.6 and 2.1.1 actually needed)
 
 1. Version string: UTF-16 `2.0.x` in the exe. Launch the lean import + fast analysis of the new exe immediately (background, ~3h); everything below runs against the OLD DB meanwhile.
 2. `node docs/superpowers/patch-tools/sweep.mjs` — signature status. A previously-dead pattern that suddenly matches once is a coincidence until proven otherwise (2.0.6: the death sig landed in an allocator).
 3. `RelocSites.java` on the old fast DB + `relocate.mjs` — every `*_RVA` const (`grep -rn "RVA: usize"`).
-4. `rtti.mjs` — summon vtables + the cap oracle's TypeDescriptors.
-5. Bump `src-hook/Cargo.toml`, `cargo test -p hook`, build with `--features eject`, copy to `src-tauri/hook.dll`, live-verify via the hook log.
+4. `rtti.mjs` — summon vtables + the cap oracle's TypeDescriptors. Then the status-class table, which nothing else covers: `python docs/superpowers/patch-tools/status_vtables.py new out.csv` (every vtable of every `StatusBase` descendant, by RTTI; expect 341 vtables / 167 classes) → `node scripts/gen-status-classes.mjs out.csv`. Skipping it is silent — the only symptom is one `status class vtable RVAs did not match` warning in the hook log, and it went unnoticed from 2.0.5 until 2.1.1.
+5. If the sweep shows a dozen dead sigs whose only difference is a displacement (2.1.1: 12), the patch re-laid-out structs — every hardcoded field offset is suspect. Go to "Struct re-layout patches" before touching anything else.
+6. Bump `src-hook/Cargo.toml`, `cargo test -p hook`, build with `--features eject`, copy to `src-tauri/hook.dll`, live-verify via the hook log.
+7. Read the official patch notes, then check what no signature can: the Toolbox predictors are ports of game **algorithms**, and a matching signature says nothing about the function body. `python fmap.py diff <old> <new>` on the synthesis commit (`COMMIT_SIG`), the overmastery roll (`ROSTER_SIG` site) and the transmarvel roll (`fmap.py vt GemGacha 0x48`) — similarity 1.000 means untouched. 2.1.1 rewrote the synthesis pick (one trait from each sigil) while every signature and offset still matched.
+8. Extract `system/table` and rerun the data generators (`scripts/gen-*.py|mjs`) against it; their framing guards fail loudly on a changed table. 2.1.1 widened `summon.tbl` and added 13 summons and 11 bonus ids. Names: `docs/superpowers/patch-tools/lang_text_refresh.py` refreshes existing lang entries by text key.
 
 ## When to use
 
@@ -106,6 +109,18 @@ Always **round-trip**: feed each recovered vtable RVA back through the walk and 
 The AOB sig is fine but a field *inside* the struct moved. Confirm with a wide live dump: build with the `dmgdiag` feature (`cargo build -p hook --features dmgdiag`) — `damage.rs` then logs every nonzero u32 in a window per real hit. Match the known value (a skill ID, a cap magnitude) to its new offset, update `ffi.rs`.
 
 **Static shortcut (2.0.6):** every hardcoded `read_*_guarded(obj, 0xNN)` in the hook is a struct field the sweep above cannot see. Scan the new exe for the game's own read idiom of that field with the offset wildcarded — the SBA gauge's `vmovss xmm0,[rax+0x7c]; vdivss xmm7,xmm0,[rax+0x80]` became `[rax+0x80]` / `[rax+0x84]`, and `Decompile.java` on the gauge-update entry confirmed the `+0x80` store. Live symptom was `SBAPOLL` resolving every slot by name with `gauge=0.0` for 300+ updates — the walk was right, only the leaf offset was stale.
+
+### Struct re-layout patches (2.1.1)
+
+2.0.3–2.0.6 only moved globals and vtables. 2.1.1 inserted fields and virtuals, so offsets moved by different amounts inside one struct (player record: +0x10, +0xC, +0x14, +0x40 in bands; player actor: +0x60, +0xD0, +0xE0, +0x380, +0x390, +0x3C0; summon entries grew 0x1C → 0x28; player vtable slots ≥ 0x4f8 moved +8..+0x20). There is no common delta and neighbours are not safe to extrapolate from.
+
+`docs/superpowers/patch-tools/fmap.py` (python + capstone) pairs every function old↔new by a hash of its instructions with displacements masked, then answers offset questions from the game's own code:
+
+1. `DumpImage.java` on the OLD lean DB → a flat image (file offset == RVA); Steam has already overwritten the old exe. `python fmap.py build` (~1 min, 86% of code bytes paired on 2.1.1).
+2. `mdiff NAME=0xOLD[:0xNEW]` — every non-stack displacement that changed in one function. `t <oldrva>` — where a function or global went. `owner <fn>` / `vt <class regex>` — the vtable slot holding a function, the way to re-find a rewritten virtual. `grep <old> <new> <regex>` — matching instructions on both sides (keep the regex narrow).
+3. **A bare offset value does not identify a struct.** `q 0x3208` said +0x60, which was the player actor; the loadout's own 0x3208 did not move. Only accept evidence from a function known to act on that struct, and derive every constant separately.
+4. Vtable **slot** constants (`HOLDER_PLAYER_RECORD_SLOT` 0x9f0 → 0xa10) shift too; `mdiff` skips branch operands, so check `call qword ptr [reg+disp]` with `grep`.
+5. A rebuilt signature should wildcard the displacement that killed it.
 
 ## Ghidra: finding a function's true entry
 
@@ -312,9 +327,12 @@ The injected DLL is **locked while the game runs** — close the game to swap it
 - `ghidra/DumpVtableSlot.java` — class-name substring + slot displacement → the function each matching `<Class>::vftable` holds at that slot, with a tally of distinct targets. Answers "which subclasses OVERRIDE this virtual and which inherit the base", i.e. exactly how many detours a virtual needs. Classes with multiple vftables (multiple inheritance) or short vtables produce misaligned reads — sanity-check a candidate by decompiling it before trusting it.
 - `ghidra/Decompile.java` — RVA(s) → decompiled C of the containing function (needs the **analyzed** `gbfr202fast` DB).
 - `ghidra/FastAnalysisOptions.java` — pre-script that disables slow analyzers for the fast full-analysis build.
+- `ghidra/DumpImage.java` — writes every initialized memory block to one flat file, offset == RVA (lean DB). Run it on the OLD DB on patch day: `-postScript DumpImage.java <out.img>`. Input to `fmap.py`.
+- `docs/superpowers/patch-tools/fmap.py` — whole-binary old↔new function matcher; see "Struct re-layout patches".
+- `docs/superpowers/patch-tools/status_vtables.py <old|new> [out.csv]` — the `StatusBase` family's vtables by RTTI, the input `scripts/gen-status-classes.mjs` wants.
 
 **Ghidra DBs** (all under `C:\Users\Scott\ghidra-projects\gbfr`, all persist). Two kinds per game version: `gbfr<ver>lean` (import-only, for fast FindEntry/InspectFunc/FindByBytes lookups) and `gbfr<ver>fast` (fully analyzed, for `Decompile.java` + xrefs + `SymbolAt`/C++ RTTI names). Re-create both only after a new game patch.
 
-Present: `gbfr202*` (v2.0.2), `gbfr203*` (v2.0.3), `gbfr204*` (v2.0.4), `gbfr205*` (v2.0.5) and **`gbfr206lean` / `gbfr206fast`** (v2.0.6, current). Queries against an older DB in the same project run fine while a new `-import` analysis is in progress (just slower). The exe lives at `G:\SteamLibrary\steamapps\common\Granblue Fantasy Relink\` (sigscan's default), not under `C:\Program Files (x86)\Steam`. **Keep the previous version's DBs** — the 2.0.3 fix was derived almost entirely by querying `gbfr202fast` for xrefs and old bytes, which is impossible once Steam has overwritten the old exe.
+Present: `gbfr206lean` / `gbfr206fast` (v2.0.6) and **`gbfr211lean` / `gbfr211fast`** (v2.1.1, current); the 2.0.2–2.0.5 DBs are gone. Queries against an older DB in the same project run fine while a new `-import` analysis is in progress (just slower). The exe lives at `G:\SteamLibrary\steamapps\common\Granblue Fantasy Relink\` (sigscan's default), not under `C:\Program Files (x86)\Steam`. **Keep the previous version's DBs** — the 2.0.3 fix was derived almost entirely by querying `gbfr202fast` for xrefs and old bytes, which is impossible once Steam has overwritten the old exe.
 
 Detailed, evolving findings for the current patch live in the memory file `gbfr-endless-ragnarok-break` (verified entries, offsets, and per-hook status).

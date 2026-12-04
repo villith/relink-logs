@@ -48,10 +48,10 @@ pub(super) fn disable() {
 
 /// Entry prologue of FUN_1407a1dc0 (profile <- loadout serializer). VERIFIED
 /// unique (1 match, clean entry, 2 args rcx=profile dest / rdx=loadout src) on
-/// v2.0.2 via sigscan; the embedded `add rdx, 0x34E8` displacement anchors it.
+/// v2.1.1 via sigscan; the `add rdx, imm32` displacement (0x34F8) is wildcarded.
 #[cfg(feature = "hookdiag")]
 const BUILD_PLAYER_PROFILE_SIG: &str =
-    "41 56 56 57 53 48 83 ec 28 48 89 d7 48 89 ce 48 81 c2 e8 34 00 00";
+    "41 56 56 57 53 48 83 ec 28 48 89 d7 48 89 ce 48 81 c2 ? ? 00 00";
 
 #[derive(Clone)]
 pub struct OnLoadPlayerHook {
@@ -253,19 +253,19 @@ impl OnLoadPlayerHook {
 
 /// Offset of the identity snapshot pointer inside the player *record* passed to
 /// RefreshPlayerIdentity. VERIFIED on v2.0.2: the hooked function reads
-/// `[record + 0x5E60]` as the snapshot base (sigscan + Ghidra decompile of
+/// `[record + 0x5EA0]` as the snapshot base (sigscan + Ghidra decompile of
 /// FUN_140a2b600). The snapshot's inner field layout matches [`SigilList`]
 /// (is_online/character_name/display_name/party_index at 0x1C8/0x1E8/0x208/0x22C).
-const PLAYER_IDENTITY_OFFSET: usize = 0x5E60;
+const PLAYER_IDENTITY_OFFSET: usize = 0x5EA0; // 2.0.6: 0x5E60
 
 /// Offset of the owning player's key inside the player *record*.
-const PLAYER_KEY_OFFSET: usize = 0x5EA8;
+const PLAYER_KEY_OFFSET: usize = 0x5EE8; // 2.0.6: 0x5EA8
 
 /// Offset of the owning player's key inside a concrete combat *actor* (the source
 /// instance the damage hook sees). UNVERIFIED on this exe — carried over from the
 /// same fork. Read via ReadProcessMemory so a bad range fails the read instead of
 /// faulting the game thread.
-const ACTOR_PLAYER_KEY_OFFSET: usize = 0x1AB40;
+const ACTOR_PLAYER_KEY_OFFSET: usize = 0x1AED0; // 2.0.6: 0x1AB40
 
 /// Sentinel that the game uses for an unset player key. This is the same
 /// `0x887AE0B0` player-data type-hash that anchors the player_data offset scan;
@@ -275,32 +275,32 @@ const INVALID_PLAYER_KEY: u32 = 0x887A_E0B0;
 /// Offset of the player record EMBEDDED IN THE ACTOR instance (v2.0.2).
 ///
 /// Derived 2026-07-17 (online-collapse investigation): the only code in the exe
-/// that reads `[actor+0x1AB40]` (FUN_1409d1770 @0x9d59ba) also calls
-/// `FUN_140a2eae0(actor + 0x2a06*8)` = `actor+0x15030` — a record-shaped struct
+/// that reads `[actor+0x1AED0]` (FUN_1409d1770 @0x9d59ba) also calls
+/// `FUN_140a2eae0(actor + 0x2a76*8)` = `actor+0x153B0` — a record-shaped struct
 /// inline in the actor. Live-confirmed from the 2026-07-17 online-lobby logs:
 /// every mode-4 record address the identity hook saw for lobby players is
-/// exactly `actor_base + 0x15030` for a damage-actor instance seen in the same
+/// exactly `actor_base + 0x153B0` for a damage-actor instance seen in the same
 /// session (4/4 actors, two sessions). This is the per-player identity source
-/// that the id at +0x1AB40 (character-scoped, shared by same-character players)
+/// that the id at +0x1AED0 (character-scoped, shared by same-character players)
 /// can never provide.
-const ACTOR_RECORD_OFFSET: usize = 0x15030;
+const ACTOR_RECORD_OFFSET: usize = 0x153B0; // 2.0.6: 0x15030
 
 /// Record validity flag: the game's own id accessor (FUN_140378f10) treats the
-/// record id at +0x5EA8 as unset when the byte at +0x5EBC is 0.
+/// record id at +0x5EE8 as unset when the byte at +0x5EFC is 0.
 #[allow(dead_code)] // hookdiag ARDIAG probe only
-const RECORD_VALID_OFFSET: usize = 0x5EBC;
+const RECORD_VALID_OFFSET: usize = 0x5EFC; // 2.0.6: 0x5EBC
 
 /// The actor flags word beside the player key. Bit 0x40 gates the game's own
 /// record-id comparison (FUN_1409d1770: skips the id path when set).
 #[allow(dead_code)] // hookdiag ARDIAG probe only
-const ACTOR_FLAGS_OFFSET: usize = 0x1AB64;
+const ACTOR_FLAGS_OFFSET: usize = 0x1AEF0; // 2.0.6: 0x1AB64
 
 /// Prologue of the function that rebuilds the player identity snapshot
-/// (FUN_140a2b600). VERIFIED unique (1 match) on v2.0.2; clean entry, 1-arg
+/// (FUN_140a2b600). VERIFIED unique (1 match) on v2.1.1; clean entry, 1-arg
 /// `fn(rcx = player record)`. Hooking the refresh gives us names as soon as a
 /// player's identity is (re)built, before the first damage event.
 const REFRESH_PLAYER_IDENTITY_SIG: &str =
-    "55 41 57 41 56 41 54 56 57 53 48 83 ec 70 48 8d 6c 24 70 48 c7 45 f8 fe ff ff ff 80 b9 bc 5e 00 00 00";
+    "55 41 57 41 56 41 54 56 57 53 48 83 ec 70 48 8d 6c 24 70 48 c7 45 f8 fe ff ff ff 80 b9 ? ? 00 00 00";
 
 /// Number of sigil entries at the head of the v2.0.2 identity snapshot. The
 /// snapshot IS a sigil list: `FUN_140a2b600` fills 13 entries (slots 0..=0xC,
@@ -313,24 +313,24 @@ const SNAPSHOT_SIGIL_COUNT: usize = 13;
 const EMPTY_SIGIL_HASH: u32 = 0x887A_E0B0;
 
 /// Offset of the 4 equipped-summon entries inline in the player record.
-/// LIVE-VERIFIED on v2.0.2 (2026-07-17): 4 entries × 0x1C bytes, filled by the
+/// LIVE-VERIFIED on v2.0.2 (2026-07-17): 4 entries × 0x28 bytes (0x1C before 2.1.1), filled by the
 /// record-update dispatcher (FUN_140a23e70) from the account summon store
-/// `DAT_147c23f48` (equipped instance ids @ +0x280..0x28C, owned 1000×0x1C
-/// SummonStoneData array @ +0xC40). Entry layout: {u32 summon_kind (summon.tbl
+/// `DAT_147c23f48` (equipped instance ids @ +0x280..0x28C, owned 1000×0x28
+/// SummonStoneData array @ +0x1290). Entry layout: {u32 summon_kind (summon.tbl
 /// key), u32 instance_idx, u32 main_trait_id, u32 equip_bonus_id
 /// (summon_base_param key), u32 trait_level (max 15), u32 bonus_level
-/// (0-indexed, max 9), u32 unk}. Identical across all local-party records
+/// (0-indexed, max 9), u32 unk, 0xC more}. Identical across all local-party records
 /// (account-level; the bonuses apply party-wide).
-const RECORD_SUMMON_OFFSET: usize = 0x5DD8;
+const RECORD_SUMMON_OFFSET: usize = 0x5DE8; // 2.0.6: 0x5DD8
 const RECORD_SUMMON_COUNT: usize = 4;
-const RECORD_SUMMON_STRIDE: usize = 0x1C;
+const RECORD_SUMMON_STRIDE: usize = 0x28; // 2.0.6: 0x1C
 
 /// Offset of the per-character loadout struct pointer inside the player record.
-/// `*(record+0x5DC8)` is `sys::data::CharaData`; it is populated only on town
+/// `*(record+0x5DD8)` is `sys::data::CharaData`; it is populated only on town
 /// roster records (mode 4/5) and NULL in-quest (mode 0). Overmasteries and level
 /// live here (see below); they are recovered opportunistically whenever the
 /// identity hook sees a town record and persisted parser-side.
-const RECORD_LOADOUT_OFFSET: usize = 0x5DC8;
+const RECORD_LOADOUT_OFFSET: usize = 0x5DD8; // 2.0.6: 0x5DC8
 
 /// 4 equipped overmasteries in the loadout: `{u32 id, u32 level_bits}` × 4 at
 /// +0x3208. `level_bits` is a single-bit flag (bit N → level N+1, max bit 9 =
@@ -339,8 +339,8 @@ const LOADOUT_OVERMASTERY_OFFSET: usize = 0x3208;
 const LOADOUT_OVERMASTERY_COUNT: usize = 4;
 const LOADOUT_OVERMASTERY_STRIDE: usize = 0x8;
 
-/// Character level in the loadout. LODIAG-verified = 100 at +0x3530 (2026-07-17).
-const LOADOUT_LEVEL_OFFSET: usize = 0x3530;
+/// Character level in the loadout. LODIAG-verified = 100 at +0x3540 (2026-07-17).
+const LOADOUT_LEVEL_OFFSET: usize = 0x3540; // 2.0.6: 0x3530
 
 /// v2.0.2 record-inline equipment fields (live-verified 2026-07-17, see
 /// docs/handoff-2026-07-17b-expansion-equipment.md):
@@ -350,22 +350,22 @@ const LOADOUT_LEVEL_OFFSET: usize = 0x3530;
 ///   HP+800 build reading 800.0/16.0/16.0/16.0 at the +0xC floats). Unlike the
 ///   town loadout pairs these carry the computed magnitude, so they are the
 ///   primary overmastery source.
-/// - `+0x5AF4..0x5B04`: the 4 equipped ability ids (`AB_PL####_##` hashes).
-/// - `+0x5B10`: charid (`PL####` hash) — the key for every save-side map walk.
-/// - `+0x5B44`: character level input (100 live) — the in-quest level source
+/// - `+0x5B04..0x5B14`: the 4 equipped ability ids (`AB_PL####_##` hashes).
+/// - `+0x5B20`: charid (`PL####` hash) — the key for every save-side map walk.
+/// - `+0x5B58`: character level input (100 live) — the in-quest level source
 ///   (the loadout is town-only).
-/// - `+0x5B60`: master level as the game stores it, level+stars combined
+/// - `+0x5B74`: master level as the game stores it, level+stars combined
 ///   (55 = 50 + 5 stars local; AI-companion records read 0).
 const RECORD_OVERMASTERY_OFFSET: usize = 0x58B8;
 const RECORD_OVERMASTERY_COUNT: usize = 4;
 const RECORD_OVERMASTERY_STRIDE: usize = 0x10;
-const RECORD_ABILITY_OFFSET: usize = 0x5AF4;
+const RECORD_ABILITY_OFFSET: usize = 0x5B04; // 2.0.6: 0x5AF4
 const RECORD_ABILITY_COUNT: usize = 4;
-const RECORD_CHARID_OFFSET: usize = 0x5B10;
+const RECORD_CHARID_OFFSET: usize = 0x5B20; // 2.0.6: 0x5B10
 /// Record offset (u32): wire-replicated level. Level-only fallback for when the
 /// head-block level reads unpopulated.
-const RECORD_LEVEL_WIRE_OFFSET: usize = 0x5B44;
-const RECORD_MASTER_LEVEL_OFFSET: usize = 0x5B60;
+const RECORD_LEVEL_WIRE_OFFSET: usize = 0x5B58; // 2.0.6: 0x5B44
+const RECORD_MASTER_LEVEL_OFFSET: usize = 0x5B74; // 2.0.6: 0x5B60
 
 /// RVA of the save-root singleton `DAT_147c24980` (global holds a pointer).
 /// Its equipped-state map (std::unordered_map layout: end node @ +0x40,
@@ -376,7 +376,7 @@ const RECORD_MASTER_LEVEL_OFFSET: usize = 0x5B60;
 /// v2.0.3: re-derived 2026-07-31 from the `mov r14,[rip+..]` in the weapon-state
 /// fill `FUN_140a2d8d0` (now at rva 0xa27000-ish), which loads the save root and
 /// the weapon table back to back.
-const SAVE_ROOT_RVA: usize = 0x7c23e80; // 2.0.5: 0x7c22e40
+const SAVE_ROOT_RVA: usize = 0x7d28478; // 2.0.6: 0x7c23e80
 const EQ_MAP_END: usize = 0x40;
 const EQ_MAP_BUCKETS: usize = 0x50;
 const EQ_MAP_MASK: usize = 0x68;
@@ -385,13 +385,13 @@ const EQ_WEAPON_ASCII_LEN: usize = 0x10;
 /// Record offset (u32): character level, head of the relocated pre-2.0
 /// `PlayerStats` blob at rec+0x00..0x18. The game's stat-compute pass writes
 /// this block just before identity-refresh, so it holds computed totals — the
-/// mirror at +0x5B44 is wire-replicated and town-filled, and reading it was why
+/// mirror at +0x5B58 is wire-replicated and town-filled, and reading it was why
 /// the UI showed base character stats.
 ///
 /// The mirror was decompiled 2026-07-17 from the dispatcher `FUN_140a23e70`
-/// case 3 (fills `+0x5B48/+0x5B4C/+0x5B54(float)/+0x5B58` from the same source
+/// case 3 (fills `+0x5B5C/+0x5B60/+0x5B68(float)/+0x5B6C` from the same source
 /// struct as the ability ids) and the town loadout-apply `FUN_1407a1080`
-/// (maps loadout+0x3530..0x3550 onto `+0x5B44..0x5B5C`); those loadout-side
+/// (maps loadout+0x3540..0x3560 onto `+0x5B58..0x5B70`); those loadout-side
 /// values are level-interpolated stat-curve columns (`FUN_143c4f260`), i.e.
 /// base stats, which is exactly what made the UI wrong.
 const RECORD_STATS_OFFSET: usize = 0x00;
@@ -403,20 +403,20 @@ const RECORD_STATS_OFFSET: usize = 0x00;
 /// (see `protocol::WeaponState`), whose PRIMARY home is INLINE IN THE RECORD
 /// at +0x50 with the active innate skill ids at +0x94 (5 sentinel-terminated
 /// slots) — established by the `FUN_140a2d8d0` decompile (2026-07-17 #2):
-/// modes 0-2 (`*(record+0x5EAC)`, in-quest) copy the weapon-instance table
-/// column keyed by `*(*(record+0x5DD0)+0x44)` via `FUN_140321e30`; town modes
-/// 4/5 copy from loadout+0x3228. `*(record+0x5E80)+0x50` (blob) is only the
+/// modes 0-2 (`*(record+0x5EEC)`, in-quest) copy the weapon-instance table
+/// column keyed by `*(*(record+0x5DE0)+0x44)` via `FUN_140321e30`; town modes
+/// 4/5 copy from loadout+0x3228. `*(record+0x5EC0)+0x50` (blob) is only the
 /// NETWORK mirror of this block (NULL in solo), same struct at +0x50 /
 /// innates +0x94.
 ///
 /// NOT a weapon source (live-disproven by the 2026-07-17 WSDIAG2 run): the
-/// charid map @ save-root+0x129B08 — its 15 × 0x190 rows are the LOADOUT
+/// charid map @ save-root+0x129E68 — its 15 × 0x190 rows are the LOADOUT
 /// PRESET store {charid @ +0x60, 13 sigil instance ids @ +0x70, 4 ability
 /// ids @ +0xA4, weapon-instance table key @ +0xB4, 5-slot innate override
 /// @ +0xC0, 50 skillboard node keys @ +0xD4}.
 const RECORD_WEAPON_STATE_OFFSET: usize = 0x50;
 const RECORD_INNATE_OFFSET: usize = 0x94;
-const RECORD_WEAPON_BLOB_OFFSET: usize = 0x5E80;
+const RECORD_WEAPON_BLOB_OFFSET: usize = 0x5EC0; // 2.0.6: 0x5E80
 const BLOB_WEAPON_STATE_OFFSET: usize = 0x50;
 const BLOB_INNATE_OFFSET: usize = 0x94;
 const WEAPON_INNATE_SLOTS: usize = 5;
@@ -431,11 +431,11 @@ const WEAPON_INNATE_SLOTS: usize = 5;
 const INNATE_LEVEL_PAIRS_REL: usize = 0x60;
 
 /// Weapon-state fill mode (`FUN_140a2d8d0` switch) and the mode-0..2 source:
-/// a pointer at record+0x5DD0 whose +0x44 is the weapon-instance table key.
+/// a pointer at record+0x5DE0 whose +0x44 is the weapon-instance table key.
 #[allow(dead_code)] // hookdiag probes only
-const RECORD_MODE_OFFSET: usize = 0x5EAC;
+const RECORD_MODE_OFFSET: usize = 0x5EEC; // 2.0.6: 0x5EAC
 #[allow(dead_code)] // hookdiag probes only
-const RECORD_WEAPON_SOURCE_OFFSET: usize = 0x5DD0;
+const RECORD_WEAPON_SOURCE_OFFSET: usize = 0x5DE0; // 2.0.6: 0x5DD0
 #[allow(dead_code)] // hookdiag probes only
 const WEAPON_SOURCE_KEY_OFFSET: usize = 0x44;
 
@@ -446,7 +446,7 @@ const WEAPON_SOURCE_KEY_OFFSET: usize = 0x44;
 /// at +0x00, then the 18-u32 weapon struct (so +0x04 = weapon.tbl Key hash),
 /// validity count at +0x40, the 5 active innate skill-id slots at +0x44.
 /// `FUN_140321e30` copies a column verbatim into record+0x50 / blob+0x50.
-const WEAPON_TABLE_RVA: usize = 0x7c23ff8; // 2.0.5: 0x7c22fb8
+const WEAPON_TABLE_RVA: usize = 0x7d28578; // 2.0.6: 0x7c23ff8
 const WS_TABLE_BASE: usize = 0x370;
 const WS_TABLE_ROWS: usize = 32;
 const WS_TABLE_ROW_STRIDE: usize = 0x680;
@@ -472,7 +472,7 @@ const WS_TABLE_SKILL_SLOTS: usize = 5;
 /// skillboard query's own `mov rbx,[rip+..]` prologue load and the record
 /// dispatcher's `mov rax,[rip+..]`. This is the global whose staleness silently
 /// emptied master traits after the patch.
-const CHARA_POWER_RVA: usize = 0x7c23f78; // 2.0.5: 0x7c22f38
+const CHARA_POWER_RVA: usize = 0x7d284f8; // 2.0.6: 0x7c23f78
 const SB_CHAR_MAP_END: usize = 0x728;
 const SB_CHAR_MAP_BUCKETS: usize = 0x738;
 const SB_CHAR_MAP_MASK: usize = 0x750;
@@ -503,6 +503,8 @@ struct StoredPlayerIdentity {
     /// The record's three damage-cap-up fields, already in builder units. See
     /// [`read_record_cap_ups`].
     cap_ups: (Option<f32>, Option<f32>, Option<f32>),
+    /// See [`read_record_cap_mult`].
+    cap_mult: Option<f32>,
     /// The Mastery (AP-tree) slice of those totals, in table units. See
     /// [`read_record_limit_bonus_caps`].
     limit_bonus_caps: (Option<f32>, Option<f32>, Option<f32>),
@@ -520,7 +522,7 @@ struct SlotIdentity {
 
 /// Player identities keyed by `(party slot, online)`.
 ///
-/// The equipment join must satisfy two constraints the record id at +0x5EA8
+/// The equipment join must satisfy two constraints the record id at +0x5EE8
 /// cannot meet on its own:
 ///
 /// - **Two players on the SAME character share that id** — it is character-scoped
@@ -677,8 +679,8 @@ impl OnLoadPlayerIdentityHook {
         };
 
         // v2.0.2 identity diagnosis: log every record refresh with its mode enum and id
-        // neighborhood. Ghidra shows record+0x5EAC is a small mode enum (0..=5) and
-        // +0x5EA8 an id the game itself re-resolves live — the mode is the missing piece
+        // neighborhood. Ghidra shows record+0x5EEC is a small mode enum (0..=5) and
+        // +0x5EE8 an id the game itself re-resolves live — the mode is the missing piece
         // to know WHICH records are authoritative. Guarded reads, hookdiag builds only.
         #[cfg(feature = "hookdiag")]
         log_identity_record(record, snapshot, player_key);
@@ -714,7 +716,7 @@ impl OnLoadPlayerIdentityHook {
         // which populates in-quest for every party slot and carries the computed
         // f32 magnitude; the town loadout pairs (id+level only) stand in when the
         // block is still sentinel-empty. Level: town loadout first (it's the
-        // authoritative character sheet), record level input (+0x5B44) in-quest.
+        // authoritative character sheet), record level input (+0x5B58) in-quest.
         // Per-character in both paths, so like sigils they stand for AI
         // companions too; the parser keeps the last non-empty set.
         let record_overmasteries = read_record_overmasteries(record);
@@ -742,6 +744,7 @@ impl OnLoadPlayerIdentityHook {
         identity.stats = read_record_stats(record);
         identity.weapon_state = read_weapon_state(record);
         identity.cap_ups = read_record_cap_ups(record as usize);
+        identity.cap_mult = read_record_cap_mult(record as usize);
         identity.limit_bonus_caps = read_record_limit_bonus_caps(record as usize);
 
         // One line per claim summarizing what the NEW production readers
@@ -752,7 +755,7 @@ impl OnLoadPlayerIdentityHook {
             // capup is printed in the SAME units and order as the oracle's
             // `om=[...,n:,s:,b:]`, so the live gate is one diff of two log lines
             // rather than a walk through a stored log.
-            "EQDIAG key={player_key:#010x} party={} om={} ab={:x?} weapon={:?} mlvl={} sb={} lvl={} capup=[n:{:?},s:{:?},b:{:?}] lbcap=[n:{:?},s:{:?},b:{:?}]",
+            "EQDIAG key={player_key:#010x} party={} om={} ab={:x?} weapon={:?} mlvl={} sb={} lvl={} capup=[n:{:?},s:{:?},b:{:?}] lbcap=[n:{:?},s:{:?},b:{:?}] capmult={:?}",
             identity.party_index,
             identity
                 .overmasteries
@@ -771,21 +774,22 @@ impl OnLoadPlayerIdentityHook {
             identity.limit_bonus_caps.0,
             identity.limit_bonus_caps.1,
             identity.limit_bonus_caps.2,
+            identity.cap_mult,
         );
 
         #[cfg(feature = "hookdiag")]
         log_record_node_array(record, &identity.skillboard);
 
         // Companion lines for the stat/weapon-state labeling run: STDIAG dumps
-        // the whole candidate window around the record stat block (0x5B38..0x5B88)
+        // the whole candidate window around the record stat block (0x5B44..0x5B9C)
         // so each field can be matched against the in-game status screen, and
         // WSDIAG dumps the matched weapon save row's raw blocks.
         #[cfg(feature = "hookdiag")]
         {
             let base = record as usize;
-            let window: Vec<String> = (0..20)
+            let window: Vec<String> = (0..22)
                 .map(|i| {
-                    let off = 0x5B38 + i * 4;
+                    let off = 0x5B44 + i * 4;
                     format!(
                         "{off:#06x}={:#010x}",
                         crate::hooks::diag::read_u32_guarded(base, off)
@@ -928,8 +932,8 @@ pub fn identity_event_for_actor(
     log_actor_record_probe(actor_address, character_type, actor_index);
 
     // v2.0.2 collapse fix — PRIMARY PATH: the actor's own embedded record
-    // (`actor+0x15030`) carries per-PLAYER identity (party slot, online flag,
-    // display name) that the character-scoped id at +0x1AB40 cannot provide:
+    // (`actor+0x153B0`) carries per-PLAYER identity (party slot, online flag,
+    // display name) that the character-scoped id at +0x1AED0 cannot provide:
     // two players on the same character share that id, which merged their
     // meter rows. Live-proven online + solo (2026-07-18). The event is keyed
     // by the synthetic slot key so damage/SBA/stun attribution joins on a
@@ -939,7 +943,7 @@ pub fn identity_event_for_actor(
         // The embedded snapshot carries identity + sigils; the RefreshPlayerIdentity
         // hook reads the fuller equipment payload (weapon, overmasteries, stats...)
         // from the same records — enrich from its cache, joined on the actor's own
-        // (party slot, online). The record id at +0x5EA8 can't be the join key: it
+        // (party slot, online). The record id at +0x5EE8 can't be the join key: it
         // is character-scoped, so two players on one character share it and both
         // resolved to a single donor (duplicated builds). Slot separates
         // same-character players; the online flag keeps a local AI town record on
@@ -964,15 +968,15 @@ pub fn identity_event_for_actor(
                 let raw =
                     crate::hooks::diag::read_u32_guarded(actor_address, ACTOR_PLAYER_KEY_OFFSET);
                 log::info!(
-                    "IDDIAG actor={actor_address:#x} type={character_type:#010x} idx={actor_index} key read FAILED raw@1AB40={raw:#010x}"
+                    "IDDIAG actor={actor_address:#x} type={character_type:#010x} idx={actor_index} key read FAILED raw@1AED0={raw:#010x}"
                 );
             }
         }
         return None;
     };
 
-    // First sight of this actor: log the id pair around 0x1AB40 — Ghidra shows
-    // [+0x1AB40]=id passed to the record manager and [+0x1AB44] compared against
+    // First sight of this actor: log the id pair around 0x1AED0 — Ghidra shows
+    // [+0x1AED0]=id passed to the record manager and [+0x1AED4] compared against
     // the 0x887AE0B0 sentinel. Logging only; resolution never caches.
     #[cfg(feature = "hookdiag")]
     {
@@ -982,12 +986,11 @@ pub fn identity_event_for_actor(
         let seen = SEEN.get_or_init(|| DiagMutex::new(HashSet::new()));
         let mut seen = seen.lock().expect("iddiag seen lock poisoned");
         if seen.len() < 256 && seen.insert(actor_address) {
-            let k44 =
+            let kd4 =
                 crate::hooks::diag::read_u32_guarded(actor_address, ACTOR_PLAYER_KEY_OFFSET + 4);
-            let k64 =
-                crate::hooks::diag::read_u32_guarded(actor_address, ACTOR_PLAYER_KEY_OFFSET + 0x24);
+            let kf0 = crate::hooks::diag::read_u32_guarded(actor_address, ACTOR_FLAGS_OFFSET);
             log::info!(
-                "IDDIAG actor={actor_address:#x} type={character_type:#010x} idx={actor_index} id@1AB40={player_key:#010x} @1AB44={k44:#010x} @1AB64={k64:#010x}"
+                "IDDIAG actor={actor_address:#x} type={character_type:#010x} idx={actor_index} id@1AED0={player_key:#010x} @1AED4={kd4:#010x} @1AEF0={kf0:#010x}"
             );
         }
     }
@@ -1021,6 +1024,7 @@ pub fn identity_event_for_actor(
         limit_bonus_cap_normal: identity.limit_bonus_caps.0,
         limit_bonus_cap_skill: identity.limit_bonus_caps.1,
         limit_bonus_cap_sba: identity.limit_bonus_caps.2,
+        cap_up_mult: identity.cap_mult,
     })
 }
 
@@ -1072,6 +1076,7 @@ fn embedded_identity_event(
         limit_bonus_cap_normal: equip.limit_bonus_caps.0,
         limit_bonus_cap_skill: equip.limit_bonus_caps.1,
         limit_bonus_cap_sba: equip.limit_bonus_caps.2,
+        cap_up_mult: equip.cap_mult,
     }
 }
 
@@ -1094,7 +1099,7 @@ fn sanity_u32(value: u32, max: u32) -> u32 {
 /// serialize to JSON null and poison every downstream sum.
 ///
 /// The record reached here is the one the identity path already holds. Whether
-/// it is the SAME object the builder reaches through `holder->vfn+0x9f0` is a
+/// it is the SAME object the builder reaches through `holder->vfn+0xa10` is a
 /// hypothesis, not a fact — `cap_oracle.rs` prints the builder's own values for
 /// the same three fields, and the two agreeing on a live run is what settles it.
 /// v2.0.4 offsets; a patch that moves them cannot be caught by any test here.
@@ -1105,6 +1110,23 @@ fn read_record_cap_ups(record: usize) -> (Option<f32>, Option<f32>, Option<f32>)
             .map(|v| v * 0.01)
     };
     (read(0x28), read(0x30), read(0x34))
+}
+
+/// v2.1.1: in a Conflux quest (record+0x5b40 & 0x80) the stat fill (0xa3d940)
+/// copies the Conflux tree's `limit_bonus_param` type-146 total here (0xb7b950
+/// sums the unlocked nodes), and the cap builder (0x9de3b0) multiplies the
+/// truncated base cap by `1 + this × 0.01`.
+const RECORD_CAP_MULT_OFFSET: usize = 0x40;
+/// The six type-146 bonuses in the 2.1.1 tables sum to 15; no tree node grants
+/// one yet, so this reads 0.
+const CAP_MULT_MAX_PERCENT: f32 = 100.0;
+
+/// The record's multiplicative cap-up, in builder units like
+/// [`read_record_cap_ups`].
+fn read_record_cap_mult(record: usize) -> Option<f32> {
+    crate::hooks::diag::read_f32_guarded(record, RECORD_CAP_MULT_OFFSET)
+        .filter(|v| (0.0..=CAP_MULT_MAX_PERCENT).contains(v))
+        .map(|v| v * 0.01)
 }
 
 /// Sums the record's resolved limit-bonus store (the 400 × 0x38 array at
@@ -1342,7 +1364,7 @@ fn read_record_stats(record: *const usize) -> Option<protocol::RecordStats> {
 
 /// Parses the 18-u32 weapon-state struct (live-labeled 2026-07-17 against the
 /// user's Hraesvelgr — see `protocol::WeaponState` for the field map). The
-/// same layout appears at `blob+0x50` (record `+0x5E80` blob, online contexts)
+/// same layout appears at `blob+0x50` (record `+0x5EC0` blob, online contexts)
 /// and at `row+0x70` of the per-character save rows. Returns `None` unless the
 /// weapon id slot holds a plausible hash.
 fn parse_weapon_struct(ints: &[u32]) -> Option<protocol::WeaponState> {
@@ -1408,7 +1430,7 @@ fn read_innate_traits(src: usize, innate_off: usize) -> Vec<protocol::WeaponTrai
 /// modes copy the live weapon-instance table column; town modes copy from the
 /// loadout). Active innate skill ids follow at +0x94, already
 /// upgrade-resolved (e.g. Catastrophe → Catastrophe Nova). Fallback: the
-/// network blob `*(record+0x5E80)+0x50`, which mirrors the same layout. If
+/// network blob `*(record+0x5EC0)+0x50`, which mirrors the same layout. If
 /// the chosen struct carries no inline innate ids, they resolve from the
 /// weapon-instance table column named by the struct's leading key word.
 /// Guarded reads — never faults.
@@ -1456,8 +1478,8 @@ fn read_weapon_state(record: *const usize) -> Option<protocol::WeaponState> {
 /// One-run verifier for the record-inline weapon block (WSDIAG3): dumps
 /// record+0x40..0x140 per slot (the 18-u32 struct sits at +0x50, innate ids
 /// at +0x94; the words after +0xA8 are the innate-LEVEL candidates — the
-/// user's 32/22/12/1 should appear), the record's fill mode (+0x5EAC) and
-/// mode-0..2 source key (`*(record+0x5DD0)+0x44`), plus a one-shot dump of
+/// user's 32/22/12/1 should appear), the record's fill mode (+0x5EEC) and
+/// mode-0..2 source key (`*(record+0x5DE0)+0x44`), plus a one-shot dump of
 /// every populated weapon-instance table column (key, weapon id,
 /// progression, innates). Bounded fires.
 #[cfg(feature = "hookdiag")]
@@ -1640,7 +1662,7 @@ fn read_record_skillboard(record: *const usize) -> Vec<u32> {
 }
 
 /// Reads the 4 equipped overmasteries and the character level from the
-/// per-character town loadout `*(record+0x5DC8)`. Returns `(vec![], 0)` when the
+/// per-character town loadout `*(record+0x5DD8)`. Returns `(vec![], 0)` when the
 /// loadout pointer is NULL (in-quest) or unreadable. Each overmastery is
 /// `{u32 id, u32 level_bits}`; the level_bits flag is carried through in
 /// [`protocol::Overmastery::flags`] (bit N → level N+1) with `value` left 0.0 —
@@ -1789,6 +1811,7 @@ unsafe fn read_player_identity(snapshot: *const u8) -> Option<StoredPlayerIdenti
         weapon_state: None,
         cap_ups: (None, None, None),
         limit_bonus_caps: (None, None, None),
+        cap_mult: None,
     })
 }
 
@@ -1855,17 +1878,17 @@ unsafe fn read_snapshot_sigils(snapshot: *const u8) -> Vec<protocol::Sigil> {
 }
 
 /// hookdiag: one line per RefreshPlayerIdentity fire — the record's mode enum
-/// (+0x5EAC, values 0..=5 per the v2.0.2 decompile of FUN_140a2b600), the id at
-/// +0x5EA8 the hook currently keys identities by, its u32 neighbors, and the
+/// (+0x5EEC, values 0..=5 per the v2.0.2 decompile of FUN_140a2b600), the id at
+/// +0x5EE8 the hook currently keys identities by, its u32 neighbors, and the
 /// snapshot's name/party/online. All reads guarded; never faults.
 #[cfg(feature = "hookdiag")]
 fn log_identity_record(record: *const usize, snapshot: *const u8, player_key: u32) {
     use crate::hooks::diag::read_u32_guarded;
 
     let base = record as usize;
-    let mode = read_u32_guarded(base, 0x5EAC);
-    let n_a4 = read_u32_guarded(base, 0x5EA4);
-    let n_b0 = read_u32_guarded(base, 0x5EB0);
+    let mode = read_u32_guarded(base, 0x5EEC);
+    let n_e4 = read_u32_guarded(base, 0x5EE4);
+    let n_f0 = read_u32_guarded(base, 0x5EF0);
     let (name, party, online) = match unsafe { read_player_identity(snapshot) } {
         Some(identity) => (
             identity.display_name.to_string_lossy().into_owned(),
@@ -1875,18 +1898,18 @@ fn log_identity_record(record: *const usize, snapshot: *const u8, player_key: u3
         None => ("<unreadable>".to_string(), -1, -1),
     };
     log::info!(
-        "IDDIAG record={base:#x} mode@5EAC={mode} id@5EA8={player_key:#010x} n@5EA4={n_a4:#010x} n@5EB0={n_b0:#010x} party={party} online={online} name={name}"
+        "IDDIAG record={base:#x} mode@5EEC={mode} id@5EE8={player_key:#010x} n@5EE4={n_e4:#010x} n@5EF0={n_f0:#010x} party={party} online={online} name={name}"
     );
 }
 
 // The slot-key scheme lives in `protocol` (it crosses the wire in
 // `actor_index` — the parser must recognize keys with the SAME definitions the
 // hook builds them with). Live context for this crate: the game's own actor
-// index (`+0x170`) and player key (`+0x1AB40`) are what proved CHARACTER-scoped
+// index (`+0x170`) and player key (`+0x1AED0`) are what proved CHARACTER-scoped
 // (2026-07-18: both Maglielles carried actor_index 2368344264 / id 0x25d46f4b).
 pub(crate) use protocol::{is_player_slot_key, player_slot_key as slot_key};
 
-/// Full identity read from the actor's own embedded record (`actor+0x15030`).
+/// Full identity read from the actor's own embedded record (`actor+0x153B0`).
 /// `None` for non-player actors (enemies, pets) — their record slot holds
 /// arbitrary bytes and the guarded snapshot parse rejects it.
 fn embedded_identity_struct(actor: usize) -> Option<StoredPlayerIdentity> {
@@ -1934,8 +1957,8 @@ pub(crate) fn actor_embedded_identity(actor: usize) -> Option<(u8, bool, String)
 
 /// hookdiag: per-actor embedded-record probe (online same-character collapse).
 /// One line per distinct damage actor: the character-scoped ids the current
-/// resolution uses (idx@0x170, id@0x1AB40, flags@0x1AB64) NEXT TO the actor's
-/// own embedded record (+0x15030: valid flag, record id, mode) and that
+/// resolution uses (idx@0x170, id@0x1AED0, flags@0x1AEF0) NEXT TO the actor's
+/// own embedded record (+0x153B0: valid flag, record id, mode) and that
 /// record's identity snapshot (party/online/name). If the embedded record
 /// resolves per-player identity in BOTH solo and online lobbies, it becomes
 /// the production keying fix. Guarded reads; never faults.
@@ -1962,7 +1985,7 @@ fn log_actor_record_probe(actor: usize, character_type: u32, actor_index: u32) {
     // "mode=1 online=0 Manmoth" in town and "mode=4 online=1 <lobby name>" later),
     // so a mode change must re-log the actor or the online identities are never
     // captured. Mode read first (guarded, cheap) to build the key.
-    let mode = read_u32_guarded(record, 0x5EAC);
+    let mode = read_u32_guarded(record, 0x5EEC);
     {
         let Ok(mut seen) = ARDIAG_SEEN.try_lock() else {
             return;
@@ -1977,8 +2000,8 @@ fn log_actor_record_probe(actor: usize, character_type: u32, actor_index: u32) {
     }
 
     let idx170 = read_u32_guarded(actor, 0x170);
-    let id_ab40 = read_u32_guarded(actor, ACTOR_PLAYER_KEY_OFFSET);
-    let flags_ab64 = read_u32_guarded(actor, ACTOR_FLAGS_OFFSET);
+    let id_aed0 = read_u32_guarded(actor, ACTOR_PLAYER_KEY_OFFSET);
+    let flags_aef0 = read_u32_guarded(actor, ACTOR_FLAGS_OFFSET);
     let valid = read_u32_guarded(record, RECORD_VALID_OFFSET) & 0xFF;
     let rec_id = read_u32_guarded(record, PLAYER_KEY_OFFSET);
     let snapshot = read_ptr_guarded(record, PLAYER_IDENTITY_OFFSET).unwrap_or(0);
@@ -1988,7 +2011,7 @@ fn log_actor_record_probe(actor: usize, character_type: u32, actor_index: u32) {
     };
     log::info!(
         "ARDIAG actor={actor:#x} type={character_type:#010x} idx={actor_index} idx170={idx170:#x} \
-         id@1AB40={id_ab40:#010x} flags@1AB64={flags_ab64:#010x} rec={record:#x} valid={valid} \
+         id@1AED0={id_aed0:#010x} flags@1AEF0={flags_aef0:#010x} rec={record:#x} valid={valid} \
          rec_id={rec_id:#010x} mode={mode} snap={snapshot:#x} party={party} online={online} name={name}"
     );
 }
@@ -2008,11 +2031,11 @@ fn log_profile_build(profile: *mut u8, loadout: *mut u8) {
         return;
     }
     let lp = loadout as usize;
-    let charid = read_u32_guarded(lp, 0x3518);
-    let party = read_u32_guarded(lp, 0x3514);
+    let charid = read_u32_guarded(lp, 0x3528);
+    let party = read_u32_guarded(lp, 0x3524);
     let mut summons = String::new();
     for i in 0..4usize {
-        let e = 0x33EC + i * 0x10;
+        let e = 0x33EC + i * 0x14;
         summons.push_str(&format!(
             " s{i}={:08x}/{:08x}/{:08x}/{:08x}",
             read_u32_guarded(lp, e),
@@ -2030,7 +2053,7 @@ fn log_profile_build(profile: *mut u8, loadout: *mut u8) {
 /// hookdiag: master-level / overmastery probe. Ghidra (record dispatcher
 /// FUN_140a23e70): the current master-level row is selected from the vector at
 /// `DAT_147c24a78+0x430` by comparing row+0x54 against the SUM of the two ints
-/// at `DAT_147c24a78+0x12A244` / `+0x12A248` (master level/exp candidates —
+/// at `DAT_147c24a78+0x12A5A4` / `+0x12A5A8` (master level/exp candidates —
 /// dump the neighborhood). The record also carries 4 × 0x10 overmastery entries
 /// at +0x58B8 `{?, level_bits, id, ?}` (bit N -> level, same decode as the
 /// loadout pairs) — dump those too. Guarded reads. The 2026-07-17 run proved a
@@ -2067,7 +2090,7 @@ fn log_progress_probe(record: *const usize) {
         return;
     }
     // CORRECTED 07-17 (dispatcher re-decompile): the master-exp ints live in
-    // the save-root global (+0x12A244 + +0x12A248, -1 = unloaded), NOT the
+    // the save-root global (+0x12A5A4 + +0x12A5A8, -1 = unloaded), NOT the
     // chara-power global as previously recorded — the earlier all-zero reads
     // were the wrong global. The dispatcher sums them and walks the
     // chara_master_exp row vector @ +0x430/0x438 (threshold @ row+0x54).
@@ -2080,12 +2103,12 @@ fn log_progress_probe(record: *const usize) {
     if mgr == 0 {
         return;
     }
-    let row: Vec<String> = (0x12A230..0x12A270)
+    let row: Vec<String> = (0x12A590..0x12A5D0)
         .step_by(4)
         .map(|off| format!("{:08x}", read_u32_guarded(mgr, off)))
         .collect();
     log::info!(
-        "MLDIAG mgr24980={mgr:#x} @12A230..12A270: {}",
+        "MLDIAG mgr24980={mgr:#x} @12A590..12A5D0: {}",
         row.join(" ")
     );
 
@@ -2093,7 +2116,7 @@ fn log_progress_probe(record: *const usize) {
     // DAT_147c24980 +0x40 (end) / +0x50 (buckets) / +0x68 (mask); the value
     // struct carries an instance id at +0x8C (equipped-equipment candidate).
     // Walk it for this record's charid and dump the value head.
-    let charid_w = read_u32_guarded(base, 0x5B10);
+    let charid_w = read_u32_guarded(base, 0x5B20);
     if charid_w != 0 && charid_w != 0x887AE0B0 {
         let mask = read_u32_guarded(mgr, 0x68);
         if let (Some(buckets), Some(end_node)) =
@@ -2149,16 +2172,16 @@ fn log_progress_probe(record: *const usize) {
         }
     }
 
-    // The dispatcher's master-level walk (gated on record+0x5B34 & 4) writes
-    // its derived values to record+0x5B2C/0x5B60/0x5B64/0x5B68/0x5B6C — dump
+    // The dispatcher's master-level walk (gated on record+0x5B40 & 4) writes
+    // its derived values to record+0x5B38/0x5B74/0x5B78/0x5B7C/0x5B80 — dump
     // that whole region: if the walk ran, the record itself carries usable
-    // master-level data even though the mgr+0x12A244/48 candidates read 0.
-    let derived: Vec<String> = (0x5B2C..0x5B70)
+    // master-level data even though the mgr+0x12A5A4/A8 candidates read 0.
+    let derived: Vec<String> = (0x5B38..0x5B84)
         .step_by(4)
         .map(|off| format!("{:08x}", read_u32_guarded(base, off)))
         .collect();
     log::info!(
-        "MLDIAG record={base:#x} derived@5B2C..5B70: {}",
+        "MLDIAG record={base:#x} derived@5B38..5B84: {}",
         derived.join(" ")
     );
 
@@ -2168,7 +2191,7 @@ fn log_progress_probe(record: *const usize) {
     // Its value should hold the character's master level/exp and unlocked
     // master-trait nodes (the solo-play skillboard source). Dump the value
     // head raw for this record's charid.
-    let charid = read_u32_guarded(base, 0x5B10);
+    let charid = read_u32_guarded(base, 0x5B20);
     if charid == 0 || charid == 0x887AE0B0 {
         return;
     }
@@ -2241,7 +2264,7 @@ fn log_progress_probe(record: *const usize) {
     // burned the whole game-relaunch cycle. Rescan on a slow periodic stride
     // whenever loaded data is present (~50ms per scan, negligible).
     static SCAN_TICK: AtomicU32 = AtomicU32::new(0);
-    if read_u32_guarded(base, 0x5AC0) != 0 && SCAN_TICK.fetch_add(1, Ordering::Relaxed) % 1024 == 0
+    if read_u32_guarded(base, 0x5AD0) != 0 && SCAN_TICK.fetch_add(1, Ordering::Relaxed) % 1024 == 0
     {
         // `0x7c23f48` is a 2.0.2-era literal no pass has ever re-derived, so it is
         // stale on 2.0.4 and this probe reads nothing through it. Left un-guessed
@@ -2473,7 +2496,7 @@ fn log_instance_resolve(mgr: usize, id: u32, src_off: usize) {
 }
 
 /// hookdiag: skillboard (mastery node) probe. Ghidra (record dispatcher
-/// FUN_140a23e70, in-quest cases 1/2): the profile blob at `record+0x5DB8`
+/// FUN_140a23e70, in-quest cases 1/2): the profile blob at `record+0x5DC8`
 /// carries the player's skillboard state as **50 u32 node ids at blob+0x74..
 /// 0x13C** (`blob[0x1d..0x4f]`, loop bound 0x32); each id is looked up in the
 /// CharaPower map @ `DAT_147c24a78+0x330/0x348` and applied as an effect
@@ -2481,8 +2504,8 @@ fn log_instance_resolve(mgr: usize, id: u32, src_off: usize) {
 /// `skillboard_layout.tbl` Keys for the record's character (verify against
 /// the in-game skillboard screen; names via skillboard_effect ->
 /// TXT_SB_NAME_PL####_SP###). Blob header for orientation: +0 charid,
-/// +4 -> record+0x5B18, +0x10.. 13 sigil instance keys (-> record+0x5AC0),
-/// +0x44.. 4 u32s (-> record+0x5AF4), +0x54 -> record+0x5B04.
+/// +4 -> record+0x5B28, +0x10.. 13 sigil instance keys (-> record+0x5AD0),
+/// +0x44.. 4 u32s (-> record+0x5B04), +0x54 -> record+0x5B14.
 /// Guarded reads; first 3 dumps per blob pointer, plus a periodic override
 /// (every 512th call) so post-load state is captured even if the early dumps
 /// land before save data populates.
@@ -2495,7 +2518,7 @@ fn log_skillboard_probe(record: *const usize) {
     static CALLS: AtomicU32 = AtomicU32::new(0);
 
     let base = record as usize;
-    let Some(blob) = read_ptr_guarded(base, 0x5DB8) else {
+    let Some(blob) = read_ptr_guarded(base, 0x5DC8) else {
         return;
     };
     if blob == 0 {
@@ -2506,7 +2529,7 @@ fn log_skillboard_probe(record: *const usize) {
         return;
     }
 
-    let mode = read_u32_guarded(base, 0x5EAC);
+    let mode = read_u32_guarded(base, 0x5EEC);
     let head: Vec<String> = (0..0x1D_usize)
         .map(|i| format!("{:08x}", read_u32_guarded(blob, i * 4)))
         .collect();
@@ -2522,18 +2545,18 @@ fn log_skillboard_probe(record: *const usize) {
 
 /// hookdiag: weapon probe (WPDIAG). Ghidra (2026-07-17 session): the weapon
 /// save data lives in the save aggregate `*(DAT_147c24980)`:
-/// - charid-keyed hashmap @ +0x129B08 (end node) / +0x129B18 (buckets) /
-///   +0x129B30 (mask) — value node+0x18 points at a per-character array of
+/// - charid-keyed hashmap @ +0x129E68 (end node) / +0x129E78 (buckets) /
+///   +0x129E90 (mask) — value node+0x18 points at a per-character array of
 ///   **15 x 0x190-byte weapon records**: weapon id @ +0x60 (empty sentinel
 ///   0x887AE0B0), stat block @ +0x70..0xB0 (level/exp/uncap candidates),
 ///   5 u32s @ +0xB0..0xC4 (wrightstone id + trait ids, matched against the
 ///   8-column table at DAT_147c24af8+0x370).
 /// - `FUN_143cc5da0` copies the active weapon's state into
-///   `*(record+0x5E80) + 0x50` (a ~0xAC-byte change-tracked struct), i.e. the
-///   player record carries an equipped-weapon blob pointer at +0x5E80, right
-///   after the identity snapshot (+0x5E60).
+///   `*(record+0x5EC0) + 0x50` (a ~0xAC-byte change-tracked struct), i.e. the
+///   player record carries an equipped-weapon blob pointer at +0x5EC0, right
+///   after the identity snapshot (+0x5EA0).
 /// Dumps both: the record blob (header + weapon state) and, for the record's
-/// charid (@ +0x5B10), every populated save entry. Guarded reads; 3 dumps per
+/// charid (@ +0x5B20), every populated save entry. Guarded reads; 3 dumps per
 /// blob pointer plus a periodic override.
 #[cfg(feature = "hookdiag")]
 fn log_weapon_probe(record: *const usize) {
@@ -2553,41 +2576,41 @@ fn log_weapon_probe(record: *const usize) {
     // Periodic, not quota'd (see PART1B note below).
     static PTR_TICK: AtomicU32 = AtomicU32::new(0);
     if PTR_TICK.fetch_add(1, Ordering::Relaxed) % 256 == 0 {
-        let p5db8 = read_ptr_guarded(base, 0x5DB8).unwrap_or(usize::MAX);
-        let p5e60 = read_ptr_guarded(base, 0x5E60).unwrap_or(usize::MAX);
-        let p5e80 = read_ptr_guarded(base, 0x5E80).unwrap_or(usize::MAX);
+        let p5dc8 = read_ptr_guarded(base, 0x5DC8).unwrap_or(usize::MAX);
         let p5ea0 = read_ptr_guarded(base, 0x5EA0).unwrap_or(usize::MAX);
-        let mode = read_u32_guarded(base, 0x5EAC);
+        let p5ec0 = read_ptr_guarded(base, 0x5EC0).unwrap_or(usize::MAX);
+        let p5ee0 = read_ptr_guarded(base, 0x5EE0).unwrap_or(usize::MAX);
+        let mode = read_u32_guarded(base, 0x5EEC);
         log::info!(
-            "WPDIAG record={base:#x} mode={mode} ptrs 5DB8={p5db8:#x} 5E60={p5e60:#x} 5E80={p5e80:#x} 5EA0={p5ea0:#x}"
+            "WPDIAG record={base:#x} mode={mode} ptrs 5DC8={p5dc8:#x} 5EA0={p5ea0:#x} 5EC0={p5ec0:#x} 5EE0={p5ee0:#x}"
         );
     }
 
-    // Part 1b: the record's instance-key neighborhood. +0x5AC0 holds the 13
-    // sigil instance keys; the 4 u32s at +0x5AF4..0x5B04 (also copied to
+    // Part 1b: the record's instance-key neighborhood. +0x5AD0 holds the 13
+    // sigil instance keys; the 4 u32s at +0x5B04..0x5B14 (also copied to
     // snapshot+0x1D4) are unknowns — prime candidates for the equipped
-    // weapon/wrightstone instance references. Dump record+0x5AF0..0x5B40 and
+    // weapon/wrightstone instance references. Dump record+0x5B00..0x5B84 and
     // the snapshot tail +0x1D4..0x250.
     // No consumable quotas during investigation: boot-time refreshes of
     // empty records were eating the per-key fire budget and each wasted
     // capture costs a full game relaunch. Sample continuously instead —
     // whenever the record has loaded data (sigil keys present), on a light
     // periodic stride.
-    let keys_loaded = read_u32_guarded(base, 0x5AC0) != 0;
+    let keys_loaded = read_u32_guarded(base, 0x5AD0) != 0;
     static PART1B: AtomicU32 = AtomicU32::new(0);
     if keys_loaded && PART1B.fetch_add(1, Ordering::Relaxed) % 64 == 0 {
-        // Extended to +0x5B70: the dispatcher uses record+0x5B60 as the
-        // per-character MASTER LEVEL input and +0x5B44 as another gated
-        // input; +0x5B2C/+0x5B64..6C receive derived values.
-        let neigh: Vec<String> = (0x5AF0..0x5B70_usize)
+        // Extended to +0x5B84: the dispatcher uses record+0x5B74 as the
+        // per-character MASTER LEVEL input and +0x5B58 as another gated
+        // input; +0x5B38/+0x5B78..80 receive derived values.
+        let neigh: Vec<String> = (0x5B00..0x5B84_usize)
             .step_by(4)
             .map(|off| format!("{:08x}", read_u32_guarded(base, off)))
             .collect();
         log::info!(
-            "WPDIAG record={base:#x} keys@5AF0..5B70: {}",
+            "WPDIAG record={base:#x} keys@5B00..5B84: {}",
             neigh.join(" ")
         );
-        if let Some(snap) = read_ptr_guarded(base, 0x5E60) {
+        if let Some(snap) = read_ptr_guarded(base, 0x5EA0) {
             if snap != 0 {
                 let tail: Vec<String> = (0x1D4..0x250_usize)
                     .step_by(4)
@@ -2598,10 +2621,10 @@ fn log_weapon_probe(record: *const usize) {
         }
     }
 
-    // Part 1: the record's equipped-weapon blob @ +0x5E80.
-    if let Some(blob) = read_ptr_guarded(base, 0x5E80) {
+    // Part 1: the record's equipped-weapon blob @ +0x5EC0.
+    if let Some(blob) = read_ptr_guarded(base, 0x5EC0) {
         if blob != 0 && (first_n_per_key(&SEEN, blob, 3) || periodic) {
-            let mode = read_u32_guarded(base, 0x5EAC);
+            let mode = read_u32_guarded(base, 0x5EEC);
             let head: Vec<String> = (0..0x14_usize)
                 .map(|i| format!("{:08x}", read_u32_guarded(blob, i * 4)))
                 .collect();
@@ -2614,18 +2637,18 @@ fn log_weapon_probe(record: *const usize) {
                 .collect();
             log::info!("WPDIAG blob={blob:#x} state@50..100: {}", state.join(" "));
             // FUN_140a31030: blob+0x120 is handed to the save root, and
-            // blob+0x5ED8 / +0x5F18 receive computed stats (fed by the
-            // master-level value at record+0x5B60) — player-attribute
+            // blob+0x5F18 / +0x5F58 receive computed stats (fed by the
+            // master-level value at record+0x5B74) — player-attribute
             // candidates (HP/ATK etc.).
             let sect: Vec<String> = (0..0x10_usize)
                 .map(|i| format!("{:08x}", read_u32_guarded(blob, 0x120 + i * 4)))
                 .collect();
             log::info!("WPDIAG blob={blob:#x} sect@120..160: {}", sect.join(" "));
             let stats: Vec<String> = (0..0x20_usize)
-                .map(|i| format!("{:08x}", read_u32_guarded(blob, 0x5ED8 + i * 4)))
+                .map(|i| format!("{:08x}", read_u32_guarded(blob, 0x5F18 + i * 4)))
                 .collect();
             log::info!(
-                "WPDIAG blob={blob:#x} stats@5ED8..5F58: {}",
+                "WPDIAG blob={blob:#x} stats@5F18..5F98: {}",
                 stats.join(" ")
             );
         }
@@ -2676,15 +2699,15 @@ fn log_weapon_probe(record: *const usize) {
     if mgr == 0 {
         return;
     }
-    let charid = read_u32_guarded(base, 0x5B10);
+    let charid = read_u32_guarded(base, 0x5B20);
     if charid == 0 || charid == EMPTY_SENTINEL {
         return;
     }
-    let mask = read_u32_guarded(mgr, 0x129B30);
-    let Some(buckets) = read_ptr_guarded(mgr, 0x129B18) else {
+    let mask = read_u32_guarded(mgr, 0x129E90);
+    let Some(buckets) = read_ptr_guarded(mgr, 0x129E78) else {
         return;
     };
-    let Some(end_node) = read_ptr_guarded(mgr, 0x129B08) else {
+    let Some(end_node) = read_ptr_guarded(mgr, 0x129E68) else {
         return;
     };
     let bucket = (mask & charid) as usize * 0x10;
@@ -2755,14 +2778,14 @@ fn log_weapon_probe(record: *const usize) {
 /// hookdiag: dump the loadout-struct regions suspected to hold the expansion
 /// equipment, for live verification against the in-game equip screens.
 ///
-/// Ghidra evidence (v2.0.2 analyzed DB): the loadout struct `*(record+0x5DC8)`
-/// is initialized by FUN_1407a0be0, which sets FOUR 0x10-byte entries at
-/// +0x33EC..+0x342C to the empty-sigil sentinel (`{u32,u32,u32,u8,u8}` — the
+/// Ghidra evidence (v2.0.2 analyzed DB): the loadout struct `*(record+0x5DD8)`
+/// is initialized by FUN_1407a0be0, which sets FOUR 0x14-byte entries at
+/// +0x33EC..+0x343C to the empty-sigil sentinel (`{u32,u32,u32,u8,u8}` — the
 /// suspected 4 equipped summons: kind/main-trait/equip-bonus/levels), and the
 /// serializer FUN_1407a1dc0 walks 400 x 0x20-byte entries at +0x8..+0x3208
 /// (`{u32 effect_id, u8 rank}` — the suspected skillboard/master-trait nodes),
 /// matching them against the per-character skillboard node list keyed by the
-/// charid hash at +0x3518. +0x3208..0x32A4 is an id/flag + stat block (weapon /
+/// charid hash at +0x3528. +0x3208..0x32A4 is an id/flag + stat block (weapon /
 /// overmastery candidates). All reads guarded; rate-limited per loadout pointer.
 #[cfg(feature = "hookdiag")]
 fn log_loadout_probe(record: *const usize) {
@@ -2771,29 +2794,29 @@ fn log_loadout_probe(record: *const usize) {
     static SEEN: std::sync::Mutex<Vec<(usize, u32)>> = std::sync::Mutex::new(Vec::new());
 
     let base = record as usize;
-    let Some(loadout) = read_ptr_guarded(base, 0x5DC8) else {
+    let Some(loadout) = read_ptr_guarded(base, 0x5DD8) else {
         return;
     };
     if loadout == 0 {
         // In-quest records (mode 0) may carry no loadout — log the pointer
         // neighborhood ONCE per record instead so the mode-0 data path (instance
-        // key array @ +0x5DD0 and its neighbors) can be mapped live.
+        // key array @ +0x5DE0 and its neighbors) can be mapped live.
         if first_n_per_key(&SEEN, base, 1) {
-            let mode = read_u32_guarded(base, 0x5EAC);
-            let ptrs: Vec<String> = (0x5DC8..0x5E48)
+            let mode = read_u32_guarded(base, 0x5EEC);
+            let ptrs: Vec<String> = (0x5DD8..0x5E88)
                 .step_by(8)
                 .map(|off| format!("{:x}", read_ptr_guarded(base, off).unwrap_or(0)))
                 .collect();
             log::info!(
-                "LODIAG record={base:#x} mode={mode} loadout=NULL ptrs@5DC8..5E48: {}",
+                "LODIAG record={base:#x} mode={mode} loadout=NULL ptrs@5DD8..5E88: {}",
                 ptrs.join(" ")
             );
-            if let Some(keys) = read_ptr_guarded(base, 0x5DD0) {
+            if let Some(keys) = read_ptr_guarded(base, 0x5DE0) {
                 if keys != 0 {
                     let ks: Vec<String> = (0..16usize)
                         .map(|i| format!("{:08x}", read_u32_guarded(keys, i * 4)))
                         .collect();
-                    log::info!("LODIAG record={base:#x} keys@5DD0: {}", ks.join(" "));
+                    log::info!("LODIAG record={base:#x} keys@5DE0: {}", ks.join(" "));
                 }
             }
         }
@@ -2803,10 +2826,10 @@ fn log_loadout_probe(record: *const usize) {
         return;
     }
 
-    let charid = read_u32_guarded(loadout, 0x3518);
-    let party = read_u32_guarded(loadout, 0x3514);
+    let charid = read_u32_guarded(loadout, 0x3528);
+    let party = read_u32_guarded(loadout, 0x3524);
     log::info!(
-        "LODIAG loadout={loadout:#x} record={base:#x} charid@3518={charid:#010x} party@3514={party:#x}"
+        "LODIAG loadout={loadout:#x} record={base:#x} charid@3528={charid:#010x} party@3524={party:#x}"
     );
 
     // 4 id/flag pairs at +0x3208 (flags are uncap-coded 0..=9 by the serializer).
@@ -2833,7 +2856,7 @@ fn log_loadout_probe(record: *const usize) {
         .collect();
     log::info!("LODIAG f32s@33DC: {}", floats.join(" "));
     for i in 0..4usize {
-        let e = 0x33EC + i * 0x10;
+        let e = 0x33EC + i * 0x14;
         let a = read_u32_guarded(loadout, e);
         let b = read_u32_guarded(loadout, e + 4);
         let c = read_u32_guarded(loadout, e + 8);
@@ -2862,16 +2885,16 @@ fn log_loadout_probe(record: *const usize) {
     log::info!("LODIAG sb populated={populated}/400");
 
     // Unmapped regions, for master-level / summon-level hunting.
-    let tail1: Vec<String> = (0x3430..0x3470)
+    let tail1: Vec<String> = (0x3440..0x3480)
         .step_by(4)
         .map(|off| format!("{:08x}", read_u32_guarded(loadout, off)))
         .collect();
-    log::info!("LODIAG tail@3430: {}", tail1.join(" "));
-    let tail2: Vec<String> = (0x3508..0x3574)
+    log::info!("LODIAG tail@3440: {}", tail1.join(" "));
+    let tail2: Vec<String> = (0x3518..0x3584)
         .step_by(4)
         .map(|off| format!("{:08x}", read_u32_guarded(loadout, off)))
         .collect();
-    log::info!("LODIAG tail@3508: {}", tail2.join(" "));
+    log::info!("LODIAG tail@3518: {}", tail2.join(" "));
 }
 
 #[cfg(test)]
@@ -2950,6 +2973,33 @@ mod tests {
             }
         }
         buf
+    }
+
+    #[test]
+    fn read_record_cap_mult_scales_the_percent_field_to_builder_units() {
+        let mut buf = vec![0u8; 0x48];
+        buf[RECORD_CAP_MULT_OFFSET..RECORD_CAP_MULT_OFFSET + 4]
+            .copy_from_slice(&5.0f32.to_le_bytes());
+        assert_eq!(
+            read_record_cap_mult(buf.as_ptr() as usize),
+            Some(5.0f32 * 0.01)
+        );
+    }
+
+    #[test]
+    fn read_record_cap_mult_reads_an_unset_field_as_zero_not_unknown() {
+        let buf = vec![0u8; 0x48];
+        assert_eq!(read_record_cap_mult(buf.as_ptr() as usize), Some(0.0));
+    }
+
+    #[test]
+    fn read_record_cap_mult_rejects_values_no_bonus_set_can_reach() {
+        for garbage in [f32::NAN, f32::INFINITY, -1.0, 1.0e9] {
+            let mut buf = vec![0u8; 0x48];
+            buf[RECORD_CAP_MULT_OFFSET..RECORD_CAP_MULT_OFFSET + 4]
+                .copy_from_slice(&garbage.to_le_bytes());
+            assert_eq!(read_record_cap_mult(buf.as_ptr() as usize), None);
+        }
     }
 
     #[test]
@@ -3038,6 +3088,7 @@ mod tests {
             weapon_state: None,
             cap_ups: (None, None, None),
             limit_bonus_caps: (None, None, None),
+            cap_mult: None,
         }
     }
 
@@ -3050,7 +3101,7 @@ mod tests {
     const REMOTE_PLAYER_ID: u32 = 0x718e_1a14;
 
     // Two players on the SAME character share the character-scoped record id at
-    // +0x5EA8 (live-observed: "both Maglielles carried ... id 0x25d46f4b"), so an
+    // +0x5EE8 (live-observed: "both Maglielles carried ... id 0x25d46f4b"), so an
     // id-keyed donor join returned one player's build for both. The store keys on
     // (party slot, online) instead — the two players always occupy distinct slots.
     #[test]

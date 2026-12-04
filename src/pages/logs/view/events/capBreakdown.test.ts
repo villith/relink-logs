@@ -90,6 +90,22 @@ describe("capCardRows", () => {
       expect(byKey["gamecapup"]).toBeCloseTo(2729, 0);
     });
 
+    it("divides the 2.1.1 base multiplier out before the additive total", () => {
+      // 100,000 x 1.05 x (1 + 13) — without the multiplier this cap would
+      // read as +1370%, a 70-point term nothing in the loadout explains.
+      const rows = capCardRows({ ...hit, damage_cap: 1_469_999 }, context({ ladderBase: 100_000, capMult: 0.05 }));
+      const byKey = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+      expect(byKey["basecap"]).toBe(100_000);
+      expect(byKey["capmult"]).toBe(5);
+      expect(byKey["gamecapup"]).toBeCloseTo(1300, 1);
+      expect(rows.map((r) => r.key).indexOf("capmult")).toBe(rows.map((r) => r.key).indexOf("basecap") + 1);
+    });
+
+    it("renders no multiplier row when there is none", () => {
+      const rows = capCardRows(real, context({ ladderBase: 5399, verdict: "pass" }));
+      expect(rows.some((r) => r.key === "capmult")).toBe(false);
+    });
+
     it("carries the formula verdict as its own row", () => {
       const rows = capCardRows(real, context({ ladderBase: 5399, verdict: "pass" }));
       expect(rows.find((r) => r.key === "verdict")).toEqual({
@@ -257,6 +273,20 @@ describe("predictedCapRows", () => {
     const predicted = rows.find((row) => row.key === "predicted");
     // 5399 x (1 + 13.13 + 2.5 + 0.15) = 5399 x 16.78 = 90,595.22
     expect(predicted).toMatchObject({ value: 90_595, kind: "count", approx: true });
+  });
+
+  it("scales the base by the 2.1.1 multiplier before the additive total", () => {
+    const rows = predictedCapRows(capless, { ...predictedContext, capMult: Math.fround(0.05) });
+    // f32(5399 x f32(1.05)) x 16.78
+    expect(rows.find((row) => row.key === "predicted")?.value).toBe(95124);
+    expect(rows.find((row) => row.key === "capmult")?.value).toBe(5);
+    expect(rows.find((row) => row.key === "basecap")?.value).toBe(5_399);
+  });
+
+  it("ignores the multiplier on a summon-class hit", () => {
+    const rows = predictedCapRows(capless, { ...predictedContext, summonClass: true, capMult: Math.fround(0.05) });
+    expect(rows.find((row) => row.key === "predicted")?.value).toBe(5_399);
+    expect(rows.some((row) => row.key === "capmult")).toBe(false);
   });
 
   it("renders the terms it summed and the potentials it did not", () => {

@@ -3,9 +3,17 @@
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
     "text": "Maior Chance de Acerto Crít."
   },
+  "1c02614a": {
+    "key": "TXT_LBP_EFF_TITLE_ATK01",
+    "text": "Poder de Ataque Aumentado"
+  },
   "2270bc40": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
     "text": "Limite de Cura Aumentado"
+  },
+  "2c0785cc": {
+    "key": "TXT_LBP_EFF_TITLE_HP01",
+    "text": "Vida Aumentada"
   },
   "2ea9ca80": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
@@ -15,13 +23,21 @@
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Limite de Dano de Habilidade"
   },
+  "31ae119a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
+    "text": "Ataque de Habilidade"
+  },
   "33c0d50c": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Maior Dano de Arte Celestial"
+    "text": "Atq de Arte Celestial"
+  },
+  "36a671ff": {
+    "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
+    "text": "Maior Lim. de Dano de ATQ Normal"
   },
   "54b09a37": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Maior Dano de Combo Breaker"
+    "text": "Atq de Combo Breaker"
   },
   "5a1d2c89": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
@@ -29,19 +45,39 @@
   },
   "5a39d81b": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Maior Dano de Combo Breaker"
+    "text": "Atq de Combo Breaker"
+  },
+  "60684f1b": {
+    "key": "TXT_LBP_EFF_TITLE_BREAK01",
+    "text": "Maior Poder de Atordoamento"
+  },
+  "61d16de9": {
+    "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
+    "text": "Limite de Cura Aumentado"
+  },
+  "61d46be4": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
+    "text": "Atq de Arte Celestial"
   },
   "664e8e32": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Maior Dano de Habilidade"
+    "text": "Ataque de Habilidade"
+  },
+  "6851ebae": {
+    "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
+    "text": "Atq de Combo Breaker"
   },
   "75138d21": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Maior Dano de Arte Celestial"
+    "text": "Atq de Arte Celestial"
   },
   "9245dfa4": {
     "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
     "text": "Maior Lim. de Dano de ATQ Normal"
+  },
+  "9eeadc57": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
+    "text": "Maior Limite de Dano de AC"
   },
   "a074a967": {
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
@@ -65,13 +101,17 @@
   },
   "af39a3fb": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Maior Dano de Habilidade"
+    "text": "Ataque de Habilidade"
   },
   "bc4e92cb": {
     "key": "TXT_LBP_EFF_TITLE_HP01",
     "text": "Vida Aumentada"
   },
   "ce70c58a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
+    "text": "Limite de Dano de Habilidade"
+  },
+  "d59642c4": {
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Limite de Dano de Habilidade"
   },
@@ -86,5 +126,9 @@
   "f7b0316f": {
     "key": "TXT_LBP_EFF_TITLE_BREAK01",
     "text": "Maior Poder de Atordoamento"
+  },
+  "fe898cd5": {
+    "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
+    "text": "Maior Chance de Acerto Crít."
   }
 }

@@ -369,11 +369,14 @@
   },
   "summonBonuses": {
     "2ffb509f": "skill",
+    "36a671ff": "normal",
     "5a1d2c89": "sba",
     "9245dfa4": "normal",
+    "9eeadc57": "sba",
     "a3539fbb": "sba",
     "a66241c9": "normal",
-    "ce70c58a": "skill"
+    "ce70c58a": "skill",
+    "d59642c4": "skill"
   },
   "traits": {
     "020db733": [

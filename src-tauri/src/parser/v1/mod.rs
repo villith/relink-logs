@@ -491,6 +491,10 @@ pub struct PlayerData {
     limit_bonus_cap_skill: Option<f32>,
     #[serde(default)]
     limit_bonus_cap_sba: Option<f32>,
+    /// The multiplicative cap-up game v2.1.1 added: the cap formula scales the
+    /// base cap by `1 + this`. `None` on older logs, where it did not exist.
+    #[serde(default)]
+    cap_up_mult: Option<f32>,
     /// Whether this player was an online player or not
     is_online: bool,
     /// Weapon info for this player
@@ -525,6 +529,7 @@ impl Default for PlayerData {
             limit_bonus_cap_normal: None,
             limit_bonus_cap_skill: None,
             limit_bonus_cap_sba: None,
+            cap_up_mult: None,
             is_online: false,
             weapon_info: None,
             overmastery_info: None,
@@ -2003,11 +2008,13 @@ pub struct PlayerCapUp {
     pub normal: Option<f32>,
     pub skill: Option<f32>,
     pub sba: Option<f32>,
+    /// Not a fourth class: the v2.1.1 multiplier on the base cap itself.
+    pub mult: Option<f32>,
 }
 
 impl PlayerCapUp {
     fn is_empty(&self) -> bool {
-        self.normal.is_none() && self.skill.is_none() && self.sba.is_none()
+        self.normal.is_none() && self.skill.is_none() && self.sba.is_none() && self.mult.is_none()
     }
 }
 
@@ -2026,6 +2033,7 @@ pub fn cap_up_by_source(player_data: &[Option<PlayerData>]) -> BTreeMap<u32, Pla
                 normal: player.cap_up_normal,
                 skill: player.cap_up_skill,
                 sba: player.cap_up_sba,
+                mult: player.cap_up_mult,
             };
             (!cap_up.is_empty()).then_some((player.actor_index, cap_up))
         })
@@ -3669,6 +3677,7 @@ impl Parser {
             limit_bonus_cap_normal: None,
             limit_bonus_cap_skill: None,
             limit_bonus_cap_sba: None,
+            cap_up_mult: None,
             weapon_info: Some(event.weapon_info.into()),
             overmastery_info: Some(event.overmastery_info.into()),
             player_stats: Some(event.player_stats.into()),
@@ -3721,6 +3730,7 @@ impl Parser {
                 limit_bonus_cap_normal: None,
                 limit_bonus_cap_skill: None,
                 limit_bonus_cap_sba: None,
+                cap_up_mult: None,
                 is_online: event.is_online,
                 weapon_info: None,
                 overmastery_info: None,
@@ -3814,6 +3824,9 @@ impl Parser {
         }
         if let Some(caps) = event.limit_bonus_cap_sba {
             player_data.limit_bonus_cap_sba = Some(caps);
+        }
+        if let Some(mult) = event.cap_up_mult {
+            player_data.cap_up_mult = Some(mult);
         }
 
         // Character level, also town-loadout-only. Fold it into player_stats without
@@ -5178,6 +5191,36 @@ mod tests {
         assert_eq!(entry.normal, Some(13.13));
         assert_eq!(entry.skill, Some(15.18));
         assert_eq!(entry.sba, Some(12.16));
+    }
+
+    #[test]
+    fn cap_up_mult_reaches_the_events_page_and_survives_a_sparse_refresh() {
+        let mut parser = Parser::default();
+        let mut event = identity_event("Gran", 0x26A4848A, 0, protocol::player_slot_key(0), false);
+        event.cap_up_normal = Some(13.13);
+        event.cap_up_mult = Some(0.05);
+        parser.on_player_identity_event(event);
+        parser.on_player_identity_event(identity_event(
+            "Gran",
+            0x26A4848A,
+            0,
+            protocol::player_slot_key(0),
+            false,
+        ));
+
+        let map = cap_up_by_source(&parser.encounter.player_data);
+        assert_eq!(map[&protocol::player_slot_key(0)].mult, Some(0.05));
+    }
+
+    #[test]
+    fn a_log_without_the_cap_multiplier_reads_it_as_absent() {
+        let mut parser = Parser::default();
+        let mut event = identity_event("Gran", 0x26A4848A, 0, protocol::player_slot_key(0), false);
+        event.cap_up_normal = Some(13.13);
+        parser.on_player_identity_event(event);
+
+        let map = cap_up_by_source(&parser.encounter.player_data);
+        assert_eq!(map[&protocol::player_slot_key(0)].mult, None);
     }
 
     /// The Mastery (limit-bonus store) sums ride the identity event into the
@@ -8910,6 +8953,7 @@ mod tests {
             limit_bonus_cap_normal: None,
             limit_bonus_cap_skill: None,
             limit_bonus_cap_sba: None,
+            cap_up_mult: None,
         }
     }
 

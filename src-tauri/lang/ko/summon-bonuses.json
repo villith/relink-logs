@@ -3,9 +3,17 @@
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
     "text": "크리티컬 확률"
   },
+  "1c02614a": {
+    "key": "TXT_LBP_EFF_TITLE_ATK01",
+    "text": "공격력"
+  },
   "2270bc40": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
     "text": "회복 상한 UP"
+  },
+  "2c0785cc": {
+    "key": "TXT_LBP_EFF_TITLE_HP01",
+    "text": "HP"
   },
   "2ea9ca80": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
@@ -15,13 +23,21 @@
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "어빌리티 대미지 상한"
   },
+  "31ae119a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
+    "text": "어빌리티 공격력"
+  },
   "33c0d50c": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "오의 대미지"
+    "text": "오의 공격력"
+  },
+  "36a671ff": {
+    "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
+    "text": "기본 공격 대미지 상한"
   },
   "54b09a37": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "체인 버스트 대미지"
+    "text": "체인 버스트 공격력"
   },
   "5a1d2c89": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
@@ -29,19 +45,39 @@
   },
   "5a39d81b": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "체인 버스트 대미지"
+    "text": "체인 버스트 공격력"
+  },
+  "60684f1b": {
+    "key": "TXT_LBP_EFF_TITLE_BREAK01",
+    "text": "스턴치"
+  },
+  "61d16de9": {
+    "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
+    "text": "회복 상한 UP"
+  },
+  "61d46be4": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
+    "text": "오의 공격력"
   },
   "664e8e32": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "어빌리티 대미지"
+    "text": "어빌리티 공격력"
+  },
+  "6851ebae": {
+    "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
+    "text": "체인 버스트 공격력"
   },
   "75138d21": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "오의 대미지"
+    "text": "오의 공격력"
   },
   "9245dfa4": {
     "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
     "text": "기본 공격 대미지 상한"
+  },
+  "9eeadc57": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
+    "text": "오의 대미지 상한"
   },
   "a074a967": {
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
@@ -65,13 +101,17 @@
   },
   "af39a3fb": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "어빌리티 대미지"
+    "text": "어빌리티 공격력"
   },
   "bc4e92cb": {
     "key": "TXT_LBP_EFF_TITLE_HP01",
     "text": "HP"
   },
   "ce70c58a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
+    "text": "어빌리티 대미지 상한"
+  },
+  "d59642c4": {
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "어빌리티 대미지 상한"
   },
@@ -86,5 +126,9 @@
   "f7b0316f": {
     "key": "TXT_LBP_EFF_TITLE_BREAK01",
     "text": "스턴치"
+  },
+  "fe898cd5": {
+    "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
+    "text": "크리티컬 확률"
   }
 }

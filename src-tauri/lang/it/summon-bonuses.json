@@ -3,9 +3,17 @@
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
     "text": "Incremento probabilità critico"
   },
+  "1c02614a": {
+    "key": "TXT_LBP_EFF_TITLE_ATK01",
+    "text": "Incremento potenza attacco"
+  },
   "2270bc40": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
     "text": "Incremento limite cure"
+  },
+  "2c0785cc": {
+    "key": "TXT_LBP_EFF_TITLE_HP01",
+    "text": "Incremento salute"
   },
   "2ea9ca80": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
@@ -15,13 +23,21 @@
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Incremento limite danni abilità"
   },
+  "31ae119a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
+    "text": "Incremento potenza attacco abilità"
+  },
   "33c0d50c": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Incremento danni arte celeste"
+    "text": "Incremento potenza attacco AC"
+  },
+  "36a671ff": {
+    "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
+    "text": "Incremento limite danni att. standard"
   },
   "54b09a37": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Incremento danni raffica a catena"
+    "text": "Incremento potenza att. raff. a catena"
   },
   "5a1d2c89": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
@@ -29,19 +45,39 @@
   },
   "5a39d81b": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Incremento danni raffica a catena"
+    "text": "Incremento potenza att. raff. a catena"
+  },
+  "60684f1b": {
+    "key": "TXT_LBP_EFF_TITLE_BREAK01",
+    "text": "Incremento forza stordente"
+  },
+  "61d16de9": {
+    "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
+    "text": "Incremento limite cure"
+  },
+  "61d46be4": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
+    "text": "Incremento potenza attacco AC"
   },
   "664e8e32": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Incremento danni abilità"
+    "text": "Incremento potenza attacco abilità"
+  },
+  "6851ebae": {
+    "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
+    "text": "Incremento potenza att. raff. a catena"
   },
   "75138d21": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Incremento danni arte celeste"
+    "text": "Incremento potenza attacco AC"
   },
   "9245dfa4": {
     "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
     "text": "Incremento limite danni att. standard"
+  },
+  "9eeadc57": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
+    "text": "Incremento limite danni arte celeste"
   },
   "a074a967": {
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
@@ -65,13 +101,17 @@
   },
   "af39a3fb": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Incremento danni abilità"
+    "text": "Incremento potenza attacco abilità"
   },
   "bc4e92cb": {
     "key": "TXT_LBP_EFF_TITLE_HP01",
     "text": "Incremento salute"
   },
   "ce70c58a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
+    "text": "Incremento limite danni abilità"
+  },
+  "d59642c4": {
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Incremento limite danni abilità"
   },
@@ -86,5 +126,9 @@
   "f7b0316f": {
     "key": "TXT_LBP_EFF_TITLE_BREAK01",
     "text": "Incremento forza stordente"
+  },
+  "fe898cd5": {
+    "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
+    "text": "Incremento probabilità critico"
   }
 }

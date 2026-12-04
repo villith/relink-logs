@@ -559,7 +559,7 @@ const postcapSection = (
       key: "overflow",
       name: { kind: "key", value: "ui.debug.dmg-line-overflow" },
       value: absent,
-      source: { kind: "literal", value: "vfn+0xB0: cap x k@+0x249C x (atkChain - 1), at-cap only" },
+      source: { kind: "literal", value: "vfn+0xB0: cap x k@+0x24FC x (atkChain - 1), at-cap only" },
       excluded: "value-unrecorded",
     });
   }

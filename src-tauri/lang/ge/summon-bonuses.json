@@ -3,9 +3,17 @@
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
     "text": "Erhöhte Kritische Trefferrate"
   },
+  "1c02614a": {
+    "key": "TXT_LBP_EFF_TITLE_ATK01",
+    "text": "Erhöhte Angriffskraft"
+  },
   "2270bc40": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
     "text": "Heilungsobergrenze"
+  },
+  "2c0785cc": {
+    "key": "TXT_LBP_EFF_TITLE_HP01",
+    "text": "Erhöhte Gesundheit"
   },
   "2ea9ca80": {
     "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
@@ -15,13 +23,21 @@
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Erhöhte Fähigk.-Schadensoberg."
   },
+  "31ae119a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
+    "text": "Erhöhter ANG von Fähigkeiten"
+  },
   "33c0d50c": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Erhöhter Schaden d. Him. Künste"
+    "text": "Erhöhter ANG von Him. Künsten"
+  },
+  "36a671ff": {
+    "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
+    "text": "Erhöhte Stand.ang.-Schadensoberg."
   },
   "54b09a37": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Erhöhter Schaden d. Chain Burst"
+    "text": "Erhöhter ANG von Chain Bursts"
   },
   "5a1d2c89": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
@@ -29,19 +45,39 @@
   },
   "5a39d81b": {
     "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
-    "text": "Erhöhter Schaden d. Chain Burst"
+    "text": "Erhöhter ANG von Chain Bursts"
+  },
+  "60684f1b": {
+    "key": "TXT_LBP_EFF_TITLE_BREAK01",
+    "text": "Erhöhte Betäubungskraft"
+  },
+  "61d16de9": {
+    "key": "TXT_LBP_EFF_TITLE_REC_LIMIT_SUM",
+    "text": "Heilungsobergrenze"
+  },
+  "61d46be4": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
+    "text": "Erhöhter ANG von Him. Künsten"
   },
   "664e8e32": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Erhöhter Fähigkeitenschaden"
+    "text": "Erhöhter ANG von Fähigkeiten"
+  },
+  "6851ebae": {
+    "key": "TXT_LBP_EFF_TITLE_BURST_DMG01",
+    "text": "Erhöhter ANG von Chain Bursts"
   },
   "75138d21": {
     "key": "TXT_LBP_EFF_TITLE_ARTS_DMG01",
-    "text": "Erhöhter Schaden d. Him. Künste"
+    "text": "Erhöhter ANG von Him. Künsten"
   },
   "9245dfa4": {
     "key": "TXT_LBP_EFF_TITLE_ATK_LIMIT01",
     "text": "Erhöhte Stand.ang.-Schadensoberg."
+  },
+  "9eeadc57": {
+    "key": "TXT_LBP_EFF_TITLE_ARTS_LIMIT01",
+    "text": "Erhöhte Him. Künste-Schadensoberg."
   },
   "a074a967": {
     "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
@@ -65,13 +101,17 @@
   },
   "af39a3fb": {
     "key": "TXT_LBP_EFF_TITLE_AB_DMG01",
-    "text": "Erhöhter Fähigkeitenschaden"
+    "text": "Erhöhter ANG von Fähigkeiten"
   },
   "bc4e92cb": {
     "key": "TXT_LBP_EFF_TITLE_HP01",
     "text": "Erhöhte Gesundheit"
   },
   "ce70c58a": {
+    "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
+    "text": "Erhöhte Fähigk.-Schadensoberg."
+  },
+  "d59642c4": {
     "key": "TXT_LBP_EFF_TITLE_AB_LIMIT01",
     "text": "Erhöhte Fähigk.-Schadensoberg."
   },
@@ -86,5 +126,9 @@
   "f7b0316f": {
     "key": "TXT_LBP_EFF_TITLE_BREAK01",
     "text": "Erhöhte Betäubungskraft"
+  },
+  "fe898cd5": {
+    "key": "TXT_LBP_EFF_TITLE_CRITICAL01",
+    "text": "Erhöhte Kritische Trefferrate"
   }
 }

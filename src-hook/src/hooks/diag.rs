@@ -1040,9 +1040,9 @@ pub fn probe_unmapped_source_parent(instance: usize, type_id: u32) {
 /// | `0x11B0` | `SummonUnitData` | vtable |
 /// | `0x11C0` | `SummonUnitData` | `id_` (int, `-1` until filled) |
 /// | `0x1200` | `SummonUnitData` | `fsmName_` (`std::string`) |
-/// | `0x1220` | `SummonUnitData` | `type_` (int) |
+/// | `0x1240` | `SummonUnitData` | `type_` (int) |
 ///
-/// The whole body allocation is `0x1C10` bytes (from its factory), so every
+/// The whole body allocation is `0x1C30` bytes (from its factory), so every
 /// offset here is comfortably inside it.
 #[cfg(feature = "hookdiag")]
 mod summon_body {
@@ -1052,9 +1052,9 @@ mod summon_body {
     pub const OBJECT_DATA_SP_ATTACK_NAME: usize = 0x1138;
     pub const UNIT_DATA_ID: usize = 0x11C0;
     pub const UNIT_DATA_FSM_NAME: usize = 0x1200;
-    pub const UNIT_DATA_TYPE: usize = 0x1220;
+    pub const UNIT_DATA_TYPE: usize = 0x1240; // 2.0.6: 0x1220
     /// Allocation size of the body object.
-    pub const SIZE: usize = 0x1C10;
+    pub const SIZE: usize = 0x1C30; // 2.0.6: 0x1C10
 }
 
 /// Reads an MSVC `std::string` laid out at `base + offset`: 16 bytes that are

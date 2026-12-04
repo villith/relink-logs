@@ -1,4 +1,5 @@
 import { parseAbilityKey } from "../abilityKey";
+import { scaledCapBase } from "./capLadder";
 import { round } from "./round";
 
 /** What a cap-card row renders as. The card formats by kind rather than
@@ -72,6 +73,9 @@ export type CapContext = {
   dmgCapTrait: number;
   /** Conditional traits at their maximum; rendered, never summed. */
   conditional: CapSource[];
+  /** The player's v2.1.1 base-cap multiplier as a fraction (`PlayerCapUp.mult`);
+   * `ladderBase` stays the bare ladder value and is scaled by this here. */
+  capMult?: number;
   /** Derived ACTIVE per-hit channel terms (board cap nodes the conditions
    * resolved) — outside the record like the DMG Cap trait, so they attribute
    * against the game total. Only meaningful with `ladderBase`: the record
@@ -86,6 +90,8 @@ export type PlayerCapUp = {
   normal: number | null;
   skill: number | null;
   sba: number | null;
+  /** Absent on logs from before game v2.1.1, where the term did not exist. */
+  mult?: number | null;
 };
 
 /** The cap-up total that applied to a hit of this attack class.
@@ -117,18 +123,21 @@ const asPercent = (key: string, labelKey: string, fraction: number, extra?: Part
 const capUpRows = (cap: number, context: CapContext): CapRow[] => {
   const rows: CapRow[] = [];
   const { ladderBase, record } = context;
+  const capMult = context.capMult ?? 0;
+  const scaledBase = ladderBase === null ? null : scaledCapBase(ladderBase, capMult);
 
   // The game's own total for THIS hit, when the independent base is known;
   // the captured record otherwise. The base is divided out of the GAME's
   // number and never the reconstruction — dividing by a partial model would
   // overstate the base by exactly the share not yet attributed.
-  const gameTotal = ladderBase !== null && ladderBase > 0 ? cap / ladderBase - 1 : null;
+  const gameTotal = scaledBase !== null && scaledBase > 0 ? cap / scaledBase - 1 : null;
   const total = gameTotal ?? record;
   if (total === null || 1 + total <= 0) return rows;
 
   const easing = context.verdict === "transition" || context.verdict === "settling";
   if (gameTotal !== null) {
     rows.push({ key: "basecap", labelKey: "ui.logs.cap-base", value: ladderBase!, kind: "count" });
+    if (capMult > 0) rows.push(asPercent("capmult", "ui.logs.cap-multiplier", capMult));
     rows.push(asPercent("gamecapup", "ui.logs.cap-game-capup", gameTotal));
     if (context.verdict !== null) {
       rows.push({
@@ -274,6 +283,8 @@ export type PredictedCapContext = {
   /** Open channel potentials (`deriveChannelBreakdown().unresolved`) — the
    * prediction's honest uncertainty, rendered but never summed. */
   channelUnresolved: number;
+  /** See `CapContext.capMult`. Never applied on the summon path. */
+  capMult?: number;
   recordComponents: CapSource[];
   conditional: CapSource[];
 };
@@ -281,11 +292,13 @@ export type PredictedCapContext = {
 /** The rows for a hit whose cap is PREDICTED rather than logged.
  *
  * The same formula the residual scan verified against 99.65% of local capped
- * hits: `trunc(base × (1 + record + dmgCapTrait + activeChannel))`. Ground-truth
+ * hits: `trunc(base × (1 + record + dmgCapTrait + activeChannel))`, with the
+ * base scaled by the v2.1.1 multiplier when the player has one. Ground-truth
  * rows (logged cap, formula check, pre-cap base, overcap, post-cap multiplier)
  * are deliberately absent — nothing exists to check a prediction against. */
 export const predictedCapRows = (hit: CapHit, context: PredictedCapContext): CapRow[] => {
   const { summonClass, ladderBase, record, dmgCapTrait, channelActive, channelUnresolved } = context;
+  const capMult = summonClass ? 0 : context.capMult ?? 0;
   const total = summonClass ? 1 : 1 + record + dmgCapTrait + channelActive;
   if (ladderBase <= 0 || total <= 0) return [];
 
@@ -294,7 +307,7 @@ export const predictedCapRows = (hit: CapHit, context: PredictedCapContext): Cap
     {
       key: "predicted",
       labelKey: "ui.logs.cap-predicted",
-      value: Math.trunc(ladderBase * total),
+      value: Math.trunc(scaledCapBase(ladderBase, capMult) * total),
       kind: "count",
       approx: true,
     },
@@ -306,6 +319,7 @@ export const predictedCapRows = (hit: CapHit, context: PredictedCapContext): Cap
   // A summon-class prediction is the base alone — none of the player's terms
   // apply, so none may render, not even as potentials.
   if (summonClass) return rows;
+  if (capMult > 0) rows.push(asPercent("capmult", "ui.logs.cap-multiplier", capMult));
   rows.push(asPercent("capup", "ui.logs.cap-term-record", record));
   for (const component of context.recordComponents) {
     rows.push(asPercent(component.key, component.labelKey, component.value, { variant: "sub" }));

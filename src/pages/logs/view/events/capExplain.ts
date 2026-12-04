@@ -13,7 +13,14 @@ import {
   type CapFactorResult,
 } from "./capFactors";
 import { capBucketOf, classifyOffGrid, type CapBucket, type GridKStates } from "./capGridStates";
-import { capConsistent, gameLadderTrace, isSummonClass, ladderCurveFor, type LadderRow } from "./capLadder";
+import {
+  capConsistent,
+  gameLadderTrace,
+  isSummonClass,
+  ladderCurveFor,
+  scaledCapBase,
+  type LadderRow,
+} from "./capLadder";
 import {
   capClassOf,
   deriveConditionalSources,
@@ -877,7 +884,27 @@ const postCapSection = (hit: ExplainHit): ExplainSection => {
  * capless hit of a kind the cap builder locally always stamps — a remote
  * player's — derives a PREDICTED cap in the captured section's place. */
 export const explainCapHit = (input: ExplainInput): ExplainSection[] => {
-  const { base, section } = baseSection(input.hit, input.characterType);
+  const { base: ladderBase, section } = baseSection(input.hit, input.characterType);
+  const mult = isSummonClass(input.hit.class_flags) ? 0 : input.capUp?.mult ?? 0;
+  const base = scaledCapBase(ladderBase, mult);
+  if (ladderBase > 0 && mult > 0) {
+    section.lines.push(
+      {
+        key: "cap-mult",
+        name: key("ui.debug.cap-mult"),
+        value: percent(mult),
+        source: literal("capUp.mult"),
+        depth: 1,
+      },
+      {
+        key: "scaled-base",
+        name: key("ui.debug.cap-scaled-base"),
+        value: { kind: "float", value: round(base, 4) },
+        source: literal("f32( base x f32(1 + mult) )"),
+        emphasis: "total",
+      }
+    );
+  }
   const cap = input.hit.damage_cap;
   const capless = cap === null || cap <= 0;
   return [

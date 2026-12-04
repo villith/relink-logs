@@ -21,7 +21,7 @@ import {
 } from "./capBreakdown";
 import { deriveChannelBreakdown, deriveChannelTotal, type CapConditions } from "./capFactors";
 import { capBucketOf, classifyOffGrid, type CapBucket, type GridKStates } from "./capGridStates";
-import { capConsistent, gameLadderBase, isSummonClass, ladderCurveFor } from "./capLadder";
+import { capConsistent, gameLadderBase, isSummonClass, ladderCurveFor, scaledCapBase } from "./capLadder";
 import {
   capClassOf,
   deriveConditionalSources,
@@ -137,6 +137,7 @@ export const AmountCell = ({
     // nothing to attribute (see capSources.ts / capFactors).
     const capClass = summonClass ? null : capClassOf(capHit.class_flags);
     const curve = ladderCurveFor(characterType, capHit.class_flags);
+    const capMult = summonClass ? 0 : playerCapUp?.mult ?? 0;
 
     if (capHit.damage_cap === null && predictable === true) {
       // No captured cap on a hit kind the cap builder locally always stamps —
@@ -161,6 +162,7 @@ export const AmountCell = ({
           dmgCapTrait: dmgCapTraitValue(loadout, capClass),
           channelActive: channel.active,
           channelUnresolved: channel.unresolved,
+          capMult,
           recordComponents: deriveRecordComponents(loadout, capClass),
           conditional: deriveConditionalSources(loadout, capClass),
         }),
@@ -172,6 +174,7 @@ export const AmountCell = ({
     // card then falls back to the captured record as its total.
     const ladderBase = curve !== null && capHit.attack_rate !== null ? gameLadderBase(curve, capHit.attack_rate) : 0;
     const hasLadder = ladderBase > 0 && capHit.damage_cap !== null && capHit.damage_cap > 0;
+    const scaledBase = scaledCapBase(ladderBase, capMult);
     // The derived per-hit channel: one aggregate row here, itemized in the
     // debug panel. Zero renders nothing — an underived channel stays part of
     // the unaccounted remainder rather than reading as "nothing applied".
@@ -181,13 +184,14 @@ export const AmountCell = ({
     // game's own ease, not a formula violation.
     const verdict = (() => {
       if (!hasLadder) return null;
-      if (capConsistent(capHit.damage_cap!, ladderBase)) return "pass" as const;
+      if (capConsistent(capHit.damage_cap!, scaledBase)) return "pass" as const;
       const bucket = capBucketOf(capHit.class_flags);
-      const kFloat = (100 * capHit.damage_cap!) / ladderBase;
+      const kFloat = (100 * capHit.damage_cap!) / scaledBase;
       return classifyOffGrid(kFloat, bucket === null ? undefined : gridStates?.get(bucket)) ?? ("fail" as const);
     })();
     const context: CapContext = {
       ladderBase: hasLadder ? ladderBase : null,
+      capMult,
       verdict,
       // A summon hit's owning player has no meaningful record to attribute
       // against it (the summon actor carries no store, traits or channel) —

@@ -41,7 +41,7 @@ const ON_LOAD_QUEST_STATE: &str =
 // prologue, with the cursor (') placed exactly at 0x3f1330. Verified unique (1 match)
 // resolving to 0x3f1330 via the sigscan harness.
 const ON_SHOW_RESULT_SCREEN_SIG: &str =
-    "c3 cc cc cc cc ' 41 57 41 56 41 55 41 54 56 57 53 48 81 ec 90 00 00 00 83 fa 13";
+    "c3 cc cc cc cc ' 41 57 41 56 41 54 56 57 53 48 81 ec 98 00 00 00 83 fa 13";
 
 /// Result-type enum values (arg2 of FUN_1403f1330) that mark the END of a quest.
 /// Confirmed live: 0/3/4 at load, 5 = the genuine quest-complete result screen,
@@ -402,7 +402,7 @@ pub(super) fn disable() {
 
 // Ret-padding + prologue with the distinguishing AVX spill bytes (1 sigscan match).
 const QUEST_SEQUENCE_TICK_SIG: &str =
-    "cc cc cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec a8 03 00 00 48 8d ac 24 80 00 00 00 c5 78 29 bd 10 03 00 00 c5 78 29 b5 00 03 00 00";
+    "cc cc cc cc ' 55 41 57 41 56 41 55 41 54 56 57 53 48 81 ec 98 03 00 00 48 8d ac 24 80 00 00 00 c5 78 29 bd 00 03 00 00 c5 78 29 b5 f0 02 00 00 c5 78 29 ad e0 02 00 00 c5 78 29 a5 d0 02 00 00 c5 78 29 9d c0 02 00 00 c5 79 7f 95 b0 02 00 00";
 
 /// Flow state entered when a quest ends with no result screen (wipe/abandon).
 const FLOW_STATE_QUEST_END_UNSIGNALED: u32 = 0x1e;

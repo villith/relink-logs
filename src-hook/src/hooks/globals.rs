@@ -15,11 +15,12 @@ pub static SBA_OFFSET: AtomicU32 = AtomicU32::new(0);
 
 // player_data — re-derived for v2.0.2. The type-hash constant 0x887ae0b0 survives,
 // but the compiler changed `mov eax,K`->`mov r8d,K` (b8 -> 41 b8) and the lea base
-// rsi->r14 (48 8d 8e -> 49 8d 8e). Captures 0xa0 from `lea rcx,[r14+0xa0]`.
+// rsi->r14 (48 8d 8e -> 49 8d 8e). Captures the disp of `lea rcx,[r14+..]` (0xb0 on 2.1.1,
+// 0xa0 before; 2.1.1 also turned the short jumps around the hash load into near ones).
 // One constant, used by BOTH the live resolution and the hookdiag anchor log below —
 // if they drift apart the logged RVA no longer describes the scan that fed the offset.
 const PLAYER_DATA_SIG: &str =
-    "3d b0 e0 7a 88 75 ? 45 31 ff e9 ? ? ? ? 41 b8 b0 e0 7a 88 45 31 ff eb ? 49 8d 8e '";
+    "41 b8 b0 e0 7a 88 45 31 ff e9 ? ? ? ? bf 01 00 00 00 e9 ? ? ? ? 49 8d 8e '";
 
 /// Resolve one offset signature with uniform reporting: console print on success,
 /// named warn (+ console FAIL) on failure. Returns `None` on failure so the caller

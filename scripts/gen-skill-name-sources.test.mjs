@@ -12,7 +12,6 @@ import {
 
 describe("normalizeName", () => {
   it("collapses the double spaces the game data ships", () => {
-    // en/summons.json really contains "Mechanized  Executioner III".
     expect(normalizeName("Mechanized  Executioner")).toBe("Mechanized Executioner");
   });
 

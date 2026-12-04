@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildGridStates, capBucketOf, classifyOffGrid, type GridSourceRow } from "./capGridStates";
-import { gameLadderBase, ladderCurveFor } from "./capLadder";
+import { gameLadderBase, ladderCurveFor, scaledCapBase } from "./capLadder";
 
 // A real base from the shipped ladder, so the fixtures cannot drift off the
 // asset: whatever Pl1900's normal curve holds at rate 0.5 is what the builder
@@ -60,6 +60,18 @@ describe("buildGridStates", () => {
     const states = buildGridStates([HIT(2401), skill], characterOf);
     expect(states.get(1)?.get("normal")?.get(2401)).toBe(1);
     expect(states.get(1)?.get("skill")?.get(2401)).toBe(1);
+  });
+
+  it("judges a hit against the base scaled by its actor's cap multiplier", () => {
+    const mult = Math.fround(0.05);
+    const row: GridSourceRow = {
+      sourceIndex: 1,
+      capHit: { ...HIT(2401).capHit!, damage_cap: Math.trunc((scaledCapBase(BASE, mult) * 2401) / 100) },
+    };
+    const scaled = buildGridStates([row], characterOf, () => mult);
+    expect(scaled.get(1)?.get("normal")).toEqual(new Map([[2401, 1]]));
+    // Against the bare base the same cap is K≈2521, a state this actor never held.
+    expect(buildGridStates([row], characterOf).get(1)?.get("normal")?.has(2401) ?? false).toBe(false);
   });
 
   it("drops an actor whose character has no curve", () => {

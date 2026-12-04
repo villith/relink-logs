@@ -969,6 +969,7 @@ mod tests {
             limit_bonus_cap_normal: None,
             limit_bonus_cap_skill: None,
             limit_bonus_cap_sba: None,
+            cap_up_mult: None,
             is_online: false,
             weapon_info: None,
             overmastery_info: None,
